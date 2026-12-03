@@ -1,0 +1,8 @@
+{
+  "name": "sticker-hot-rank",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "generate": "node scripts/generate.js"
+  }
+}
