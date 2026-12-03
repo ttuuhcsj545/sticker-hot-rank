@@ -6,8 +6,8 @@ import sharp from 'sharp';
 const API_BASE = process.env.HOT_API_BASE;
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 const TG_BOT_TOKEN = process.env.TG_BOT_TOKEN;
-const MAX_SETS = 6;
-const PER_SET = 10;
+const MAX_SETS = 13;
+const PER_SET = 9;
 const JPEG_QUALITY = 82;
 
 /* ---------------- 布局 ---------------- */
