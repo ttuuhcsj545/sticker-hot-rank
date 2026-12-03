@@ -2,12 +2,11 @@ name: Generate Sticker Hot Ranking
 
 on:
   schedule:
-    # 每天 UTC 02:00（北京时间 10:00）跑一次
     - cron: '0 2 * * *'
-  workflow_dispatch:  # 允许手动触发
+  workflow_dispatch:
 
 permissions:
-  contents: write     # 允许 push 回仓库
+  contents: write
 
 jobs:
   generate:
@@ -19,7 +18,16 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Generate SVG
+      # 安装 Noto Sans CJK，给 resvg 提供中文字体
+      - name: Install CJK fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+
+      - name: Install deps
+        run: npm install
+
+      - name: Generate
         env:
           HOT_API_BASE: ${{ secrets.HOT_API_BASE }}
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
@@ -30,7 +38,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/hot.svg
+          git add public/hot.jpg
           if git diff --staged --quiet; then
             echo "内容无变化，跳过提交"
           else
