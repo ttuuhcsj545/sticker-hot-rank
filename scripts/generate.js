@@ -966,7 +966,26 @@ async function main() {
   p.push('</svg>');
 
   const svg = p.join('\n');
-  const resvg = new Resvg(svg, {
+
+// 清理 SVG 中非法的 c2pa 命名空间（Resvg 严格校验，遇到未声明前缀直接抛错）
+function stripC2PA(input) {
+  return input
+    // 1) 根元素上的 c2pa 命名空间声明
+    .replace(/\s+xmlns:c2pa="[^"]*"/g, '')
+    // 2) 成对出现的 <c2pa:xxx ...>...</c2pa:xxx> 块（含多行）
+    .replace(/<c2pa:([A-Za-z][\w-]*)[^>]*>[\s\S]*?<\/c2pa:\1>/g, '')
+    // 3) 自闭合的 <c2pa:xxx .../>
+    .replace(/<c2pa:[A-Za-z][\w-]*[^>]*\/>/g, '')
+    // 4) 残留的 c2pa:xxx="..." 属性
+    .replace(/\s+c2pa:[A-Za-z][\w-]*="[^"]*"/g, '');
+}
+
+const safeSvg = stripC2PA(svg);
+
+if (safeSvg !== svg) {
+  console.log('🧹 已从 SVG 中清理 c2pa 命名空间元数据');
+}
+  const resvg = new Resvg(safeSvg, {
     fitTo: { mode: 'width', value: WIDTH },
     background: theme.bgStart,
     font: {
