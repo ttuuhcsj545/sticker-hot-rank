@@ -11,7 +11,7 @@ const TG_CHANNEL_USERNAME = process.env.TG_CHANNEL_USERNAME;
 // 内联按钮链接配置（可在 GitHub Actions env / variables 中配置）
 const FULL_RANK_URL = 'https://t.me/MiS_StickerBot?start=hot';
 // 支持 {festival}（URL编码后）与 {raw_festival} 占位符
-const FESTIVAL_SEARCH_URL_TEMPLATE = 'https://t.me/MiS_StickerBot?start={festival}';
+const FESTIVAL_SEARCH_URL_TEMPLATE = 'https://t.me/MiS_StickerBot?start=s_{festival}';
 
 const DOODLE_DIR = path.resolve(process.env.DOODLE_DIR || 'templates/doodles');
 const MAX_SETS = 10;
