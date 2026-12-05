@@ -123,6 +123,7 @@ const FESTIVALS = [
   { id: 'national_day', name: '国庆节', month: 10, day: 1, svgFile: 'national-day', fallbackTheme: '朱砂暖金' },
   { id: 'halloween', name: '万圣夜', month: 10, day: 31, svgFile: 'halloween', fallbackTheme: '暮色栗棕' },
   { id: 'christmas', name: '圣诞节', month: 12, day: 25, svgFile: 'christmas', fallbackTheme: '暮色栗棕' },
+  { id: 'christmas', name: '测试节日', month: 12, day: 6, svgFile: 'christmas', fallbackTheme: '暮色栗棕' },
 ];
 
 // 无节日时的日常涂鸦文件名列表（会自动轮换，目录里放几个就轮换几个）
