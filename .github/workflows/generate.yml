@@ -9,15 +9,21 @@ on:
 permissions:
   contents: write
 
+# 防止手动触发与定时任务并发执行导致 push 冲突
+concurrency:
+  group: generate-sticker-hot-ranking
+  cancel-in-progress: false
+
 jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v4
         with:
           node-version: '24'
+          cache: 'npm'
 
       - name: Install CJK fonts
         run: |
@@ -25,18 +31,29 @@ jobs:
           sudo apt-get install -y fonts-noto-cjk
 
       - name: Install deps
-        run: npm install
+        run: npm ci || npm install
 
       - name: Generate
+        uses: nick-fields/retry@v3
+        with:
+          timeout_minutes: 10
+          max_attempts: 2
+          retry_on: error
+          command: node scripts/generate.js
         env:
           HOT_API_BASE: ${{ secrets.HOT_API_BASE }}
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHANNEL_USERNAME: ${{ secrets.TG_CHANNEL_USERNAME }}
-          # 改成你自己的机器人跳转链接：
-          FULL_RANK_URL: "https://t.me/你的机器人用户名?start=hot"
-          FESTIVAL_SEARCH_URL_TEMPLATE: "https://t.me/你的机器人用户名?start=search_{festival}"
-        run: node scripts/generate.js
+          # 建议在仓库 Settings → Variables 里配置这两项：
+          #   FULL_RANK_URL                例: https://t.me/你的机器人用户名?start=hot
+          #   FESTIVAL_SEARCH_URL_TEMPLATE 例: https://t.me/你的机器人用户名?start=search_{festival}
+          FULL_RANK_URL: ${{ vars.FULL_RANK_URL || 'https://t.me/你的机器人用户名?start=hot' }}
+          FESTIVAL_SEARCH_URL_TEMPLATE: ${{ vars.FESTIVAL_SEARCH_URL_TEMPLATE || 'https://t.me/你的机器人用户名?start=search_{festival}' }}
+          # 需要调试节日分支时，临时在 workflow_dispatch 里打开，不要长期提交到仓库：
+          # INJECT_TEST_FESTIVAL: '1'
+          # INJECT_TEST_FESTIVAL_MONTH: '12'
+          # INJECT_TEST_FESTIVAL_DAY: '6'
 
       - name: Commit and push
         run: |
@@ -47,5 +64,6 @@ jobs:
             echo "内容无变化，跳过提交"
           else
             git commit -m "chore: update weekly hot ranking $(TZ='Asia/Shanghai' date +%Y-%m-%d)"
+            git pull --rebase --autostash
             git push
           fi
