@@ -9,7 +9,6 @@ on:
 permissions:
   contents: write
 
-# 防止手动触发与定时任务并发执行导致 push 冲突
 concurrency:
   group: generate-sticker-hot-ranking
   cancel-in-progress: false
@@ -23,7 +22,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: 'npm'
+          # 有 package-lock.json 时可取消下面这行注释启用缓存；
+          # 没有 lock 文件时保留注释，否则会报 "Dependencies lock file is not found"
+          # cache: 'npm'
 
       - name: Install CJK fonts
         run: |
@@ -31,7 +32,14 @@ jobs:
           sudo apt-get install -y fonts-noto-cjk
 
       - name: Install deps
-        run: npm ci || npm install
+        run: |
+          if [ -f package-lock.json ] || [ -f npm-shrinkwrap.json ] || [ -f yarn.lock ]; then
+            echo "发现 lock 文件，使用 npm ci"
+            npm ci
+          else
+            echo "未发现 lock 文件，使用 npm install"
+            npm install
+          fi
 
       - name: Generate
         uses: nick-fields/retry@v3
@@ -45,12 +53,9 @@ jobs:
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHANNEL_USERNAME: ${{ secrets.TG_CHANNEL_USERNAME }}
-          # 建议在仓库 Settings → Variables 里配置这两项：
-          #   FULL_RANK_URL                例: https://t.me/你的机器人用户名?start=hot
-          #   FESTIVAL_SEARCH_URL_TEMPLATE 例: https://t.me/你的机器人用户名?start=search_{festival}
           FULL_RANK_URL: ${{ vars.FULL_RANK_URL || 'https://t.me/你的机器人用户名?start=hot' }}
           FESTIVAL_SEARCH_URL_TEMPLATE: ${{ vars.FESTIVAL_SEARCH_URL_TEMPLATE || 'https://t.me/你的机器人用户名?start=search_{festival}' }}
-          # 需要调试节日分支时，临时在 workflow_dispatch 里打开，不要长期提交到仓库：
+          # 需要调试节日分支时临时打开：
           # INJECT_TEST_FESTIVAL: '1'
           # INJECT_TEST_FESTIVAL_MONTH: '12'
           # INJECT_TEST_FESTIVAL_DAY: '6'
