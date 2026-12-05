@@ -97,7 +97,24 @@ if (process.env.INJECT_TEST_FESTIVAL === '1') {
   });
 }
 
+// 无节日时按中国月份选季节涂鸦；3-5 春、6-8 夏、9-11 秋、12-2 冬
+const SEASON_DOODLES = {
+  spring: ['spring-1', 'spring-2', 'spring-3'],
+  summer: ['summer-1', 'summer-2', 'summer-3'],
+  autumn: ['autumn-1', 'autumn-2', 'autumn-3'],
+  winter: ['winter-1', 'winter-2', 'winter-3'],
+};
+const SEASON_LABELS = { spring: '春季', summer: '夏季', autumn: '秋季', winter: '冬季' };
+// 季节文件缺失时的最后兜底（保留原有日常涂鸦行为）
 const DAILY_DOODLE_FILES = ['daily-1', 'daily-2', 'daily-3', 'daily-4'];
+
+function getSeasonKey(month) {
+  const m = Number(month);
+  if (m >= 3 && m <= 5) return 'spring';
+  if (m >= 6 && m <= 8) return 'summer';
+  if (m >= 9 && m <= 11) return 'autumn';
+  return 'winter';
+}
 
 /* ==================== 内置兜底主题库 ==================== */
 const FALLBACK_THEMES = [
@@ -370,20 +387,37 @@ function splitSvgLayers(rawSvg) {
 async function resolveDoodleAndTheme(chinaDate, festival) {
   const seed = `${chinaDate.seedKey}#${process.env.GITHUB_RUN_ID || ''}`;
   let candidateFile = null;
+  let seasonKey = null;
 
   if (festival) {
     candidateFile = festival.svgFile;
   } else {
+    seasonKey = getSeasonKey(chinaDate.month);
+    const seasonPool = SEASON_DOODLES[seasonKey];
+    const pickSeed = `${seed}#${seasonKey}`;
     try {
       const files = await fs.readdir(DOODLE_DIR);
+      // readdir 返回的带 .svg/.SVG 后缀，转成裸名再和季节文件列表比对
+      const available = new Set(files.map((f) => f.replace(/\.svg$/i, '')));
+      const seasonFiles = seasonPool.filter((f) => available.has(f));
       const dailyFiles = files
         .filter((f) => /^daily-.*\.svg$/i.test(f))
         .map((f) => f.replace(/\.svg$/i, ''))
         .sort();
-      const pool = dailyFiles.length > 0 ? dailyFiles : DAILY_DOODLE_FILES;
-      candidateFile = pool[hashSeed(seed) % pool.length];
+
+      let pool;
+      if (seasonFiles.length > 0) {
+        pool = seasonFiles;
+        console.log(`🍃 当前季节：${SEASON_LABELS[seasonKey]}，使用季节涂鸦 (${pool.length} 个)`);
+      } else if (dailyFiles.length > 0) {
+        pool = dailyFiles;
+        console.log(`ℹ️ 未找到${SEASON_LABELS[seasonKey]}季节涂鸦，回退到日常涂鸦`);
+      } else {
+        pool = seasonPool;
+      }
+      candidateFile = pool[hashSeed(pickSeed) % pool.length];
     } catch {
-      candidateFile = DAILY_DOODLE_FILES[hashSeed(seed) % DAILY_DOODLE_FILES.length];
+      candidateFile = seasonPool[hashSeed(pickSeed) % seasonPool.length];
     }
   }
 
@@ -399,7 +433,10 @@ async function resolveDoodleAndTheme(chinaDate, festival) {
   }
 
   const layers = svgRaw ? splitSvgLayers(svgRaw) : { backdrop: '', overlay: '' };
-  const autoTheme = svgRaw ? buildThemeFromSvg(svgRaw, festival ? `${festival.name}限定` : '周榜特辑') : null;
+  const defaultThemeLabel = festival
+    ? `${festival.name}限定`
+    : (seasonKey ? `${SEASON_LABELS[seasonKey]}周榜` : '周榜特辑');
+  const autoTheme = svgRaw ? buildThemeFromSvg(svgRaw, defaultThemeLabel) : null;
 
   let theme = autoTheme;
   if (!theme) {
