@@ -1,0 +1,231 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1440" viewBox="0 0 1080 1440">
+  <defs>
+    <!-- 纸张噪点 -->
+    <pattern id="paperDots" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="5" cy="7" r="1" fill="#8A6A4A"/>
+      <circle cx="17" cy="15" r="0.8" fill="#8A6A4A"/>
+      <circle cx="11" cy="21" r="0.7" fill="#8A6A4A"/>
+      <circle cx="21" cy="3" r="0.6" fill="#8A6A4A"/>
+    </pattern>
+    <!-- 祥云暗纹 -->
+    <pattern id="cloudTile" x="0" y="0" width="160" height="80" patternUnits="userSpaceOnUse">
+      <path d="M20 50 C10 50 8 38 20 38 C22 28 38 28 40 38 C50 36 56 46 48 50 Z" fill="none" stroke="#B8893A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M100 30 C92 30 90 20 100 20 C102 12 116 12 118 20 C126 19 130 28 124 30 Z" fill="none" stroke="#B8893A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </pattern>
+  </defs>
+
+  <!-- ============ 底层：环境氛围层（仅边距/缝隙，不覆盖缩略图） ============ -->
+  <g id="layer-backdrop">
+    <g opacity="0.10">
+      <rect x="0" y="0" width="1080" height="112" fill="url(#paperDots)"/>
+      <rect x="0" y="112" width="28" height="1296" fill="url(#paperDots)"/>
+      <rect x="1052" y="112" width="28" height="1296" fill="url(#paperDots)"/>
+      <rect x="0" y="1408" width="1080" height="32" fill="url(#paperDots)"/>
+      <rect x="532" y="112" width="16" height="1296" fill="url(#paperDots)"/>
+      <rect x="28" y="360" width="1024" height="14" fill="url(#paperDots)"/>
+      <rect x="28" y="622" width="1024" height="14" fill="url(#paperDots)"/>
+      <rect x="28" y="884" width="1024" height="14" fill="url(#paperDots)"/>
+      <rect x="28" y="1146" width="1024" height="14" fill="url(#paperDots)"/>
+    </g>
+    <g opacity="0.08">
+      <rect x="0" y="0" width="1080" height="112" fill="url(#cloudTile)"/>
+      <rect x="0" y="1408" width="1080" height="32" fill="url(#cloudTile)"/>
+    </g>
+    <!-- 第 5 行底部空白处的淡淡「福」水印 -->
+    <text x="270" y="1398" font-size="76" text-anchor="middle" fill="#C8402F" opacity="0.08" font-weight="700"
+          font-family="'Noto Serif CJK SC','Source Han Serif SC','STKaiti','KaiTi','Songti SC','SimSun',serif">福</text>
+  </g>
+
+  <!-- ============ 顶层：手绘涂鸦装饰层 ============ -->
+  <g id="layer-doodle-overlay" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#3A2A24" stroke-width="2">
+
+    <!-- ===== 顶部主视觉（x=430~740, y=20~94）：挂绳 + 灯笼 + 横批 ===== -->
+    <path d="M430 24 C470 36 520 34 585 31 C650 28 700 38 742 24" stroke-width="1.8"/>
+
+    <!-- 小灯笼 (x=480) -->
+    <path d="M480 35 L480 47"/>
+    <path d="M472 47 L488 47 L486 50 L474 50 Z" fill="#E0A93E" stroke-width="1.6"/>
+    <path d="M480 50 C466 50 464 62 467 66 C470 71 475 72 480 72 C485 72 490 71 493 66 C496 62 494 50 480 50 Z" fill="#C8402F"/>
+    <path d="M480 50 C475 56 475 66 480 72" stroke-width="1.4"/>
+    <path d="M480 50 C485 56 485 66 480 72" stroke-width="1.4"/>
+    <path d="M474 72 L486 72 L484 75 L476 75 Z" fill="#E0A93E" stroke-width="1.6"/>
+    <path d="M480 75 L480 82 M476 82 L484 82 M477 82 L476 86 M480 82 L480 87 M483 82 L484 86" stroke="#C8402F" stroke-width="1.8"/>
+
+    <!-- 横批「新春大吉」 -->
+    <path d="M558 33 L558 45 M612 30 L612 45" stroke-width="1.6"/>
+    <path d="M535 46 C560 44 610 44 635 46 C637 56 637 68 635 80 C610 82 560 82 535 80 C533 68 533 56 535 46 Z" fill="#C8402F"/>
+    <path d="M541 52 C560 51 610 51 629 52 C630 60 630 68 629 74 C610 75 560 75 541 74 C540 68 540 60 541 52 Z" stroke="#E0A93E" stroke-width="1.2" opacity="0.9"/>
+    <text x="585" y="71" font-size="20" text-anchor="middle" fill="#F8E3A8" stroke="none" font-weight="700" letter-spacing="1"
+          font-family="'Noto Serif CJK SC','Source Han Serif SC','STKaiti','KaiTi','Songti SC','SimSun',serif">新春大吉</text>
+
+    <!-- 大灯笼 (x=690) -->
+    <path d="M690 34 L690 45"/>
+    <path d="M681 45 L699 45 L697 49 L683 49 Z" fill="#E0A93E" stroke-width="1.6"/>
+    <path d="M690 49 C670 48 667 64 672 70 C676 76 684 78 690 78 C696 78 704 76 708 70 C713 64 710 48 690 49 Z" fill="#C8402F"/>
+    <path d="M690 49 C683 58 683 70 690 78" stroke-width="1.5"/>
+    <path d="M690 49 C697 58 697 70 690 78" stroke-width="1.5"/>
+    <path d="M683 78 L697 78 L695 82 L685 82 Z" fill="#E0A93E" stroke-width="1.6"/>
+    <path d="M690 82 L690 89 M685 89 L695 89 M687 89 L686 93 M690 89 L690 94 M693 89 L694 93" stroke="#C8402F" stroke-width="1.8"/>
+
+    <!-- 星光点缀 -->
+    <path d="M448 70 Q448 70 453 70 Q448 70 448 75 Q448 70 443 70 Q448 70 448 65 Q448 70 453 70 Z" fill="#E0A93E" stroke-width="1.2"/>
+    <path d="M728 62 Q728 62 733 62 Q728 62 728 67 Q728 62 723 62 Q728 62 728 57 Q728 62 733 62 Z" fill="#E0A93E" stroke-width="1.2"/>
+
+    <!-- ===== 第 1 名卡片左上外沿：梅花枝 ===== -->
+    <path d="M0 100 C12 104 24 106 40 108" stroke="#5A3E2E" stroke-width="3"/>
+    <path d="M22 105 C24 96 28 92 34 88" stroke="#5A3E2E" stroke-width="2.2"/>
+    <path d="M14 104 C14 108 14 111 14 114" stroke="#5A3E2E" stroke-width="2"/>
+    <g transform="translate(34 88)" stroke-width="1.2">
+      <circle cx="0" cy="-4" r="3.2" fill="#F4C9C3"/><circle cx="3.8" cy="-1.2" r="3.2" fill="#F4C9C3"/>
+      <circle cx="2.3" cy="3.2" r="3.2" fill="#F4C9C3"/><circle cx="-2.3" cy="3.2" r="3.2" fill="#F4C9C3"/>
+      <circle cx="-3.8" cy="-1.2" r="3.2" fill="#F4C9C3"/><circle cx="0" cy="0" r="1.6" fill="#E0A93E" stroke="none"/>
+    </g>
+    <g transform="translate(40 108)" stroke-width="1.2">
+      <circle cx="0" cy="-3.4" r="2.8" fill="#F4C9C3"/><circle cx="3.2" cy="-1" r="2.8" fill="#F4C9C3"/>
+      <circle cx="2" cy="2.8" r="2.8" fill="#F4C9C3"/><circle cx="-2" cy="2.8" r="2.8" fill="#F4C9C3"/>
+      <circle cx="-3.2" cy="-1" r="2.8" fill="#F4C9C3"/><circle cx="0" cy="0" r="1.4" fill="#E0A93E" stroke="none"/>
+    </g>
+    <g transform="translate(14 114)" stroke-width="1.2">
+      <circle cx="0" cy="-4" r="3.2" fill="#F4C9C3"/><circle cx="3.8" cy="-1.2" r="3.2" fill="#F4C9C3"/>
+      <circle cx="2.3" cy="3.2" r="3.2" fill="#F4C9C3"/><circle cx="-2.3" cy="3.2" r="3.2" fill="#F4C9C3"/>
+      <circle cx="-3.8" cy="-1.2" r="3.2" fill="#F4C9C3"/><circle cx="0" cy="0" r="1.6" fill="#E0A93E" stroke="none"/>
+    </g>
+    <circle cx="26" cy="93" r="2.6" fill="#C8402F" stroke-width="1.2"/>
+
+    <!-- 右上角小烟花 -->
+    <g stroke="#E0A93E" stroke-width="2.2">
+      <path d="M1064 86 L1064 91 M1064 105 L1064 110 M1051 98 L1056 98 M1072 98 L1077 98"/>
+      <path d="M1055 89 L1058 92 M1073 89 L1070 92 M1055 107 L1058 104 M1073 107 L1070 104"/>
+    </g>
+    <circle cx="1064" cy="98" r="2" fill="#C8402F" stroke="none"/>
+
+    <!-- ===== 对联：下联（左，第 1 名卡片左下空白） ===== -->
+    <g transform="rotate(-2 62 316)">
+      <path d="M48 279 C56 278 68 278 76 279 C77 300 77 330 76 354 C68 355 56 355 48 354 C47 330 47 300 48 279 Z" fill="#C8402F"/>
+      <path d="M52 284 C58 283 66 283 72 284 C73 304 73 328 72 349 C66 350 58 350 52 349 C51 328 51 304 52 284 Z" stroke="#E0A93E" stroke-width="1" opacity="0.85"/>
+      <path d="M52 274 L72 276 L71 282 L51 280 Z" fill="#F8EBD0" stroke-width="1.4"/>
+      <g fill="#F8E3A8" stroke="none" font-size="15" font-weight="700" text-anchor="middle"
+         font-family="'Noto Serif CJK SC','Source Han Serif SC','STKaiti','KaiTi','Songti SC','SimSun',serif">
+        <text x="62" y="300">年</text><text x="62" y="316">年</text><text x="62" y="332">有</text><text x="62" y="348">余</text>
+      </g>
+    </g>
+
+    <!-- ===== 对联：上联（右，第 2 名卡片右下空白） ===== -->
+    <g transform="rotate(2 1018 316)">
+      <path d="M1004 279 C1012 278 1024 278 1032 279 C1033 300 1033 330 1032 354 C1024 355 1012 355 1004 354 C1003 330 1003 300 1004 279 Z" fill="#C8402F"/>
+      <path d="M1008 284 C1014 283 1022 283 1028 284 C1029 304 1029 328 1028 349 C1022 350 1014 350 1008 349 C1007 328 1007 304 1008 284 Z" stroke="#E0A93E" stroke-width="1" opacity="0.85"/>
+      <path d="M1008 276 L1028 274 L1029 280 L1009 282 Z" fill="#F8EBD0" stroke-width="1.4"/>
+      <g fill="#F8E3A8" stroke="none" font-size="15" font-weight="700" text-anchor="middle"
+         font-family="'Noto Serif CJK SC','Source Han Serif SC','STKaiti','KaiTi','Songti SC','SimSun',serif">
+        <text x="1018" y="300">岁</text><text x="1018" y="316">岁</text><text x="1018" y="332">平</text><text x="1018" y="348">安</text>
+      </g>
+    </g>
+
+    <!-- ===== 卡片缝隙交汇处：金色闪光 ===== -->
+    <g fill="#E0A93E" stroke-width="1.2">
+      <path d="M540 104 Q540 104 545 104 Q540 104 540 109 Q540 104 535 104 Q540 104 540 99 Q540 104 545 104 Z"/>
+      <path d="M540 367 Q540 367 546 367 Q540 367 540 373 Q540 367 534 367 Q540 367 540 361 Q540 367 546 367 Z"/>
+      <path d="M540 629 Q540 629 546 629 Q540 629 540 635 Q540 629 534 629 Q540 629 540 623 Q540 629 546 629 Z"/>
+      <path d="M540 891 Q540 891 546 891 Q540 891 540 897 Q540 891 534 891 Q540 891 540 885 Q540 891 546 891 Z"/>
+      <path d="M540 1153 Q540 1153 546 1153 Q540 1153 540 1159 Q540 1153 534 1153 Q540 1153 540 1147 Q540 1153 546 1153 Z"/>
+    </g>
+
+    <!-- ===== 左右 28px 边栏：小铜钱 ===== -->
+    <g fill="#E0A93E" stroke-width="1.4">
+      <circle cx="14" cy="380" r="5"/><circle cx="13" cy="650" r="5"/><circle cx="14" cy="910" r="5"/><circle cx="13" cy="1180" r="5"/>
+      <circle cx="1066" cy="500" r="5"/><circle cx="1067" cy="770" r="5"/><circle cx="1066" cy="1030" r="5"/><circle cx="1067" cy="1290" r="5"/>
+    </g>
+    <g fill="#F8EBD0" stroke-width="1">
+      <rect x="12.5" y="378.5" width="3" height="3"/><rect x="11.5" y="648.5" width="3" height="3"/>
+      <rect x="12.5" y="908.5" width="3" height="3"/><rect x="11.5" y="1178.5" width="3" height="3"/>
+      <rect x="1064.5" y="498.5" width="3" height="3"/><rect x="1065.5" y="768.5" width="3" height="3"/>
+      <rect x="1064.5" y="1028.5" width="3" height="3"/><rect x="1065.5" y="1288.5" width="3" height="3"/>
+    </g>
+
+    <!-- ===== 第 2 行左卡底部右侧：橘子（大吉大利） ===== -->
+    <path d="M447 588 C447 578 455 573 462 573 C470 573 477 579 477 588 C477 597 470 603 462 603 C454 603 447 597 447 588 Z" fill="#E8893C"/>
+    <path d="M462 573 C460 568 462 566 464 565"/>
+    <path d="M464 571 C470 565 478 566 480 568 C476 574 468 575 464 571 Z" fill="#55785C" stroke-width="1.6"/>
+    <path d="M478 598 C478 590 484 586 490 586 C497 586 502 591 502 598 C502 605 497 610 490 610 C483 610 478 605 478 598 Z" fill="#E8893C"/>
+    <path d="M490 586 C489 582 490 581 492 580" stroke-width="1.6"/>
+    <path d="M454 584 C456 581 459 580 461 581" stroke="#F8EBD0" stroke-width="1.6"/>
+
+    <!-- ===== 第 2 行右卡底部：松枝 ===== -->
+    <path d="M960 604 C985 590 1010 586 1040 580" stroke="#5A3E2E" stroke-width="2.4"/>
+    <g stroke="#55785C" stroke-width="2">
+      <path d="M978 596 L968 584 M978 596 L973 582 M978 596 L979 581 M978 596 L985 583 M978 596 L990 587"/>
+      <path d="M1002 589 L992 577 M1002 589 L997 575 M1002 589 L1003 574 M1002 589 L1009 576 M1002 589 L1014 580"/>
+      <path d="M1028 583 L1020 571 M1028 583 L1025 569 M1028 583 L1031 568 M1028 583 L1036 572 M1028 583 L1040 576"/>
+    </g>
+    <circle cx="1012" cy="597" r="4.5" fill="#C8402F" stroke-width="1.4"/>
+
+    <!-- ===== 第 3 行左卡底部：梅枝 ===== -->
+    <path d="M40 874 C70 862 90 868 120 850" stroke="#5A3E2E" stroke-width="2.6"/>
+    <path d="M70 865 C72 856 76 852 82 848" stroke="#5A3E2E" stroke-width="2"/>
+    <g transform="translate(70 862)" stroke-width="1.2">
+      <circle cx="0" cy="-4" r="3.2" fill="#F4C9C3"/><circle cx="3.8" cy="-1.2" r="3.2" fill="#F4C9C3"/>
+      <circle cx="2.3" cy="3.2" r="3.2" fill="#F4C9C3"/><circle cx="-2.3" cy="3.2" r="3.2" fill="#F4C9C3"/>
+      <circle cx="-3.8" cy="-1.2" r="3.2" fill="#F4C9C3"/><circle cx="0" cy="0" r="1.6" fill="#E0A93E" stroke="none"/>
+    </g>
+    <g transform="translate(100 857)" stroke-width="1.2">
+      <circle cx="0" cy="-4" r="3.2" fill="#F4C9C3"/><circle cx="3.8" cy="-1.2" r="3.2" fill="#F4C9C3"/>
+      <circle cx="2.3" cy="3.2" r="3.2" fill="#F4C9C3"/><circle cx="-2.3" cy="3.2" r="3.2" fill="#F4C9C3"/>
+      <circle cx="-3.8" cy="-1.2" r="3.2" fill="#F4C9C3"/><circle cx="0" cy="0" r="1.6" fill="#E0A93E" stroke="none"/>
+    </g>
+    <g transform="translate(82 847)" stroke-width="1.2">
+      <circle cx="0" cy="-3.4" r="2.8" fill="#F4C9C3"/><circle cx="3.2" cy="-1" r="2.8" fill="#F4C9C3"/>
+      <circle cx="2" cy="2.8" r="2.8" fill="#F4C9C3"/><circle cx="-2" cy="2.8" r="2.8" fill="#F4C9C3"/>
+      <circle cx="-3.2" cy="-1" r="2.8" fill="#F4C9C3"/><circle cx="0" cy="0" r="1.4" fill="#E0A93E" stroke="none"/>
+    </g>
+    <circle cx="122" cy="849" r="3" fill="#C8402F" stroke-width="1.2"/>
+    <circle cx="52" cy="870" r="2.6" fill="#C8402F" stroke-width="1.2"/>
+
+    <!-- ===== 第 3 行右卡底部：锦鲤（年年有余） ===== -->
+    <path d="M960 850 C972 836 996 834 1012 846 L1034 836 C1030 846 1030 854 1034 864 L1012 854 C996 866 972 864 960 850 Z" fill="#E2583E"/>
+    <path d="M990 838 C996 828 1004 830 1006 840" fill="#E0A93E" stroke-width="1.6"/>
+    <path d="M992 862 C996 870 1002 870 1004 860" fill="#E0A93E" stroke-width="1.6"/>
+    <path d="M985 845 Q991 850 985 855 M996 843 Q1002 850 996 857" stroke-width="1.4"/>
+    <circle cx="970" cy="847" r="2" fill="#3A2A24" stroke="none"/>
+    <circle cx="951" cy="842" r="2.2" stroke-width="1.2"/><circle cx="945" cy="835" r="1.6" stroke-width="1.2"/>
+    <path d="M950 874 Q960 868 970 874 T990 874 T1010 874 T1030 874" stroke="#55785C" stroke-width="1.8"/>
+
+    <!-- ===== 第 4 行左卡底部：爆竹 ===== -->
+    <g transform="rotate(-12 80 1108)">
+      <path d="M66 1082 C72 1080 88 1080 94 1082 L92 1134 C86 1137 74 1137 68 1134 Z" fill="#C8402F"/>
+      <path d="M67 1094 C74 1096 86 1096 93 1094 M67 1122 C74 1124 86 1124 92 1122" stroke="#E0A93E" stroke-width="2.4"/>
+      <path d="M80 1080 C78 1072 84 1068 82 1062"/>
+    </g>
+    <g transform="rotate(10 118 1108)">
+      <path d="M106 1086 C112 1084 126 1084 132 1086 L130 1134 C124 1137 114 1137 108 1134 Z" fill="#C8402F"/>
+      <path d="M107 1098 C114 1100 124 1100 131 1098 M107 1122 C114 1124 124 1124 130 1122" stroke="#E0A93E" stroke-width="2.4"/>
+      <path d="M119 1084 C121 1076 116 1072 119 1066"/>
+    </g>
+    <path d="M82 1062 Q82 1062 86 1062 Q82 1062 82 1066 Q82 1062 78 1062 Q82 1062 82 1058 Q82 1062 86 1062 Z" fill="#E0A93E" stroke-width="1.2"/>
+
+    <!-- ===== 第 4 行右卡底部：饺子 ===== -->
+    <path d="M975 1118 C975 1096 1025 1096 1025 1118 C1015 1128 985 1128 975 1118 Z" fill="#F8EBD0"/>
+    <path d="M984 1104 L987 1112 M992 1101 L995 1110 M1000 1100 L1002 1109 M1008 1101 L1009 1110 M1016 1104 L1016 1112" stroke-width="1.6"/>
+    <path d="M990 1090 C986 1084 994 1080 990 1074 M1006 1090 C1002 1084 1010 1080 1006 1074" stroke="#8A6A4A" stroke-width="1.6" opacity="0.7"/>
+
+    <!-- ===== 第 5 行左卡底部：红包 + 铜钱 ===== -->
+    <g transform="rotate(-6 74 1367)">
+      <path d="M52 1336 L96 1336 L96 1398 L52 1398 Z" fill="#C8402F"/>
+      <path d="M52 1336 L74 1358 L96 1336" stroke-width="1.8"/>
+      <circle cx="74" cy="1370" r="8" fill="#E0A93E" stroke-width="1.6"/>
+      <path d="M70 1370 L78 1370 M74 1366 L74 1374" stroke-width="1.6"/>
+    </g>
+    <circle cx="116" cy="1388" r="9" fill="#E0A93E" stroke-width="1.6"/>
+    <rect x="113" y="1385" width="6" height="6" fill="#F8EBD0" stroke-width="1.3"/>
+    <circle cx="136" cy="1372" r="6" fill="#E0A93E" stroke-width="1.4"/>
+    <rect x="134" y="1370" width="4" height="4" fill="#F8EBD0" stroke-width="1.1"/>
+
+    <!-- ===== 第 5 行右卡底部：倒福 + 祥云 ===== -->
+    <path d="M1010 1336 C1022 1348 1030 1356 1040 1366 C1030 1376 1022 1384 1010 1396 C998 1384 990 1376 980 1366 C990 1356 998 1348 1010 1336 Z" fill="#C8402F"/>
+    <path d="M1010 1343 C1019 1352 1025 1359 1033 1366 C1025 1373 1019 1380 1010 1389 C1001 1380 995 1373 987 1366 C995 1359 1001 1352 1010 1343 Z" stroke="#E0A93E" stroke-width="1.2" opacity="0.9"/>
+    <text x="1010" y="1375" font-size="26" text-anchor="middle" fill="#F8E3A8" stroke="none" font-weight="700"
+          transform="rotate(180 1010 1366)"
+          font-family="'Noto Serif CJK SC','Source Han Serif SC','STKaiti','KaiTi','Songti SC','SimSun',serif">福</text>
+    <path d="M770 1378 C764 1370 774 1362 782 1368 C784 1358 800 1358 802 1368 C812 1362 822 1372 814 1380 Z" stroke="#B8893A" stroke-width="1.8"/>
+    <path d="M880 1394 C875 1388 882 1382 888 1386 C890 1379 902 1379 904 1386 C911 1383 917 1391 911 1396 Z" stroke="#B8893A" stroke-width="1.8"/>
+  </g>
+</svg>
