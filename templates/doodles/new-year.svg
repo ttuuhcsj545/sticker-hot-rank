@@ -1,0 +1,252 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1080" height="1440" viewBox="0 0 1080 1440" xmlns:c2pa="http://c2pa.org/manifest">
+  <!-- 元旦版配色：墨线 #3a2b27 | 中国红 #b8372f | 暖金 #d9a23b | 深金 #c98a1f | 米白 #f7edd8 | 梅粉 #e58b86 | 木棕 #8a5a3c -->
+  <defs>
+    <pattern id="paper" width="40" height="40" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="8" r="0.8" fill="#3a2b27"/>
+      <circle cx="23" cy="29" r="0.7" fill="#3a2b27"/>
+      <circle cx="35" cy="13" r="0.9" fill="#3a2b27"/>
+      <circle cx="13" cy="35" r="0.6" fill="#3a2b27"/>
+      <path d="M18 6 l4 1.5 M30 24 l3 -2 M4 24 l3 1" fill="none" stroke="#3a2b27" stroke-width="0.8" stroke-linecap="round"/>
+    </pattern>
+
+    <!-- 2027 手写数字：2、2 红；0、7 金 -->
+    <path id="g2" fill="none" d="M2 10 C2 0 22 -1 22 10 C22 19 8 24 1 34 L24 33"/>
+    <path id="g0" fill="none" d="M12 1 C-1 2 -1 34 12 34 C25 34 26 3 13 0"/>
+    <path id="g7" fill="none" d="M1 2 C8 0 16 1 24 1 C19 12 14 23 10 34"/>
+    <g id="n2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <use xlink:href="#g2" stroke="#3a2b27" stroke-width="11.5"/>
+      <use xlink:href="#g2" stroke="#f7edd8" stroke-width="8.5"/>
+      <use xlink:href="#g2" stroke="#b8372f" stroke-width="5.4"/>
+    </g>
+    <g id="n0" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <use xlink:href="#g0" stroke="#3a2b27" stroke-width="11.5"/>
+      <use xlink:href="#g0" stroke="#f7edd8" stroke-width="8.5"/>
+      <use xlink:href="#g0" stroke="#d9a23b" stroke-width="5.4"/>
+    </g>
+    <g id="n7" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <use xlink:href="#g7" stroke="#3a2b27" stroke-width="11.5"/>
+      <use xlink:href="#g7" stroke="#f7edd8" stroke-width="8.5"/>
+      <use xlink:href="#g7" stroke="#d9a23b" stroke-width="5.4"/>
+    </g>
+
+    <g id="lantern">
+      <path d="M-8 5 C-25 8 -25 35 -8 38 L8 38 C25 35 25 8 8 5Z" fill="#b8372f"/>
+      <path d="M0 5 C-9 13 -9 30 0 38 M0 5 C9 13 9 30 0 38" fill="none" stroke-width="1.6"/>
+      <path d="M-17 14 Q-19 20 -16 27" fill="none" stroke="#f7edd8" stroke-width="1.8"/>
+      <path d="M-7.5 0 L7.5 0 L8.5 5 L-8.5 5Z" fill="#d9a23b"/>
+      <path d="M-8.5 38 L8.5 38 L7 43 L-7 43Z" fill="#d9a23b"/>
+      <path d="M0 45 L-3.5 60 M0 45 L0 62 M0 45 L3.5 60" fill="none" stroke="#d9a23b" stroke-width="2.4"/>
+    </g>
+
+    <g id="plum">
+      <g fill="#e58b86" stroke-width="2">
+        <circle cx="0" cy="-7.5" r="6"/>
+        <circle cx="7.13" cy="-2.32" r="6"/>
+        <circle cx="4.41" cy="6.07" r="6"/>
+        <circle cx="-4.41" cy="6.07" r="6"/>
+        <circle cx="-7.13" cy="-2.32" r="6"/>
+      </g>
+      <g fill="#e58b86" stroke="none">
+        <circle cx="0" cy="-7.5" r="5.8"/>
+        <circle cx="7.13" cy="-2.32" r="5.8"/>
+        <circle cx="4.41" cy="6.07" r="5.8"/>
+        <circle cx="-4.41" cy="6.07" r="5.8"/>
+        <circle cx="-7.13" cy="-2.32" r="5.8"/>
+      </g>
+      <circle cx="0" cy="0" r="2.8" fill="#d9a23b" stroke-width="1.2"/>
+      <path d="M0 0 L0 -5 M0 0 L4.5 -2 M0 0 L-4.5 -2" fill="none" stroke-width="1"/>
+    </g>
+
+    <g id="coin">
+      <path d="M0 11 L0 24" fill="none" stroke="#b8372f" stroke-width="2.6"/>
+      <path d="M0 20 L-3 31 M0 20 L0 32 M0 20 L3 31" fill="none" stroke="#b8372f" stroke-width="2.2"/>
+      <circle cx="0" cy="0" r="11" fill="#d9a23b"/>
+      <path d="M-4 -4 L4 -4 L4 4 L-4 4Z" fill="#f7edd8" stroke-width="1.8"/>
+      <path d="M-8 -5 Q-6 -9 -2 -10" fill="none" stroke="#f7edd8" stroke-width="1.6"/>
+    </g>
+
+    <!-- 金元宝（原点=底部中心） -->
+    <g id="ingot">
+      <path d="M-18 -10 Q-14 0 -8 1 L8 1 Q14 0 18 -10 Q0 -2 -18 -10Z" fill="#c98a1f"/>
+      <path d="M-18 -10 Q0 -2 18 -10 Q23 -17 12 -18 Q0 -26 -12 -18 Q-23 -17 -18 -10Z" fill="#d9a23b"/>
+      <path d="M-9 -16 Q0 -12 9 -16" fill="none" stroke-width="1.4"/>
+      <path d="M-13 -8 Q-11 -5 -7 -4" fill="none" stroke="#f7edd8" stroke-width="1.4"/>
+    </g>
+
+    <!-- 祥云（原点=底部中心） -->
+    <g id="cloud">
+      <path d="M-20 0 C-26 0 -26 -9 -19 -9 C-19 -17 -7 -18 -4 -11 C0 -19 14 -17 13 -8 C21 -10 25 0 17 0Z" fill="#f7edd8"/>
+      <path d="M-11 -5 C-13 -9 -7 -10 -6 -7 M5 -6 C4 -10 10 -11 10 -7" fill="none" stroke="#b8372f" stroke-width="1.4"/>
+    </g>
+
+    <path id="spark" d="M0 -9 Q1.5 -1.5 9 0 Q1.5 1.5 0 9 Q-1.5 1.5 -9 0 Q-1.5 -1.5 0 -9Z" fill="#d9a23b" stroke-width="1.5"/>
+
+    <!-- 边栏梅枝（左侧，右侧为镜像） -->
+    <g id="vine">
+      <path d="M14 130 C22 160 6 200 14 240 S22 320 14 360 S6 440 14 480 S22 560 14 600 S6 680 14 720 S22 800 14 840 S6 920 14 960 S22 1040 14 1080 S6 1160 14 1200 S22 1280 14 1320 S6 1380 14 1400" fill="none" stroke="#8a5a3c" stroke-width="2.6"/>
+      <use xlink:href="#plum" transform="translate(14 240) scale(0.42)"/>
+      <use xlink:href="#plum" transform="translate(14 360) scale(0.42)"/>
+      <use xlink:href="#plum" transform="translate(14 480) scale(0.42)"/>
+      <use xlink:href="#plum" transform="translate(14 600) scale(0.42)"/>
+      <use xlink:href="#plum" transform="translate(14 720) scale(0.42)"/>
+      <use xlink:href="#plum" transform="translate(14 840) scale(0.42)"/>
+      <use xlink:href="#plum" transform="translate(14 960) scale(0.42)"/>
+      <use xlink:href="#plum" transform="translate(14 1080) scale(0.42)"/>
+      <use xlink:href="#plum" transform="translate(14 1200) scale(0.42)"/>
+      <use xlink:href="#plum" transform="translate(14 1320) scale(0.42)"/>
+      <g fill="#d9a23b" stroke-width="1.2">
+        <circle cx="20" cy="300" r="2.4"/><circle cx="8" cy="420" r="2.4"/>
+        <circle cx="20" cy="540" r="2.4"/><circle cx="8" cy="660" r="2.4"/>
+        <circle cx="20" cy="780" r="2.4"/><circle cx="8" cy="900" r="2.4"/>
+        <circle cx="20" cy="1020" r="2.4"/><circle cx="8" cy="1140" r="2.4"/>
+        <circle cx="20" cy="1260" r="2.4"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- ============ 底层：环境氛围层 ============ -->
+  <g id="layer-backdrop">
+    <g opacity="0.1">
+      <rect x="0" y="0" width="1080" height="28" fill="url(#paper)"/>
+      <rect x="0" y="1412" width="1080" height="28" fill="url(#paper)"/>
+      <rect x="0" y="28" width="28" height="1384" fill="url(#paper)"/>
+      <rect x="1052" y="28" width="28" height="1384" fill="url(#paper)"/>
+      <rect x="532" y="112" width="16" height="1300" fill="url(#paper)"/>
+      <rect x="430" y="24" width="310" height="72" fill="url(#paper)"/>
+      <rect x="28" y="360" width="1024" height="14" fill="url(#paper)"/>
+      <rect x="28" y="622" width="1024" height="14" fill="url(#paper)"/>
+      <rect x="28" y="884" width="1024" height="14" fill="url(#paper)"/>
+      <rect x="28" y="1146" width="1024" height="14" fill="url(#paper)"/>
+    </g>
+    <!-- 卡片留白处极淡梅花暗纹 -->
+    <g opacity="0.08" stroke="#3a2b27" stroke-linecap="round" stroke-linejoin="round">
+      <use xlink:href="#plum" transform="translate(280 317) scale(3)"/>
+      <use xlink:href="#plum" transform="translate(280 579) scale(3)"/>
+      <use xlink:href="#plum" transform="translate(280 841) scale(3)"/>
+      <use xlink:href="#plum" transform="translate(280 1103) scale(3)"/>
+      <use xlink:href="#plum" transform="translate(280 1365) scale(3)"/>
+      <use xlink:href="#plum" transform="translate(800 317) scale(3)"/>
+      <use xlink:href="#plum" transform="translate(800 579) scale(3)"/>
+      <use xlink:href="#plum" transform="translate(800 841) scale(3)"/>
+      <use xlink:href="#plum" transform="translate(800 1103) scale(3)"/>
+    </g>
+    <!-- 右下角淡水印 2027 -->
+    <g opacity="0.08" transform="translate(728 1334) scale(1.6)" fill="none" stroke="#3a2b27" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <use xlink:href="#g2" transform="translate(0 0)"/>
+      <use xlink:href="#g0" transform="translate(32 0)"/>
+      <use xlink:href="#g2" transform="translate(64 0)"/>
+      <use xlink:href="#g7" transform="translate(96 0)"/>
+    </g>
+  </g>
+
+  <!-- ============ 顶层：手绘涂鸦装饰层 ============ -->
+  <g id="layer-doodle-overlay" stroke="#3a2b27" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+
+    <use xlink:href="#vine"/>
+    <use xlink:href="#vine" transform="translate(1080 0) scale(-1 1)"/>
+
+    <use xlink:href="#spark" transform="translate(14 14) scale(0.6)"/>
+    <use xlink:href="#spark" transform="translate(180 13) scale(0.45)"/>
+    <use xlink:href="#spark" transform="translate(330 12) scale(0.4)"/>
+    <use xlink:href="#spark" transform="translate(880 13) scale(0.45)"/>
+    <use xlink:href="#spark" transform="translate(990 12) scale(0.4)"/>
+    <use xlink:href="#spark" transform="translate(1066 14) scale(0.6)"/>
+
+    <!-- 下边栏红金小灯串 -->
+    <path d="M140 1424 Q180 1432 220 1424 T300 1424 T380 1424 T460 1424 T540 1424 T620 1424 T700 1424 T780 1424 T860 1424 T940 1424" fill="none" stroke="#b8372f" stroke-width="2.4"/>
+    <circle cx="180" cy="1433" r="3.6" fill="#b8372f" stroke-width="1.5"/>
+    <circle cx="260" cy="1425" r="3.6" fill="#d9a23b" stroke-width="1.5"/>
+    <circle cx="340" cy="1433" r="3.6" fill="#b8372f" stroke-width="1.5"/>
+    <circle cx="420" cy="1425" r="3.6" fill="#d9a23b" stroke-width="1.5"/>
+    <circle cx="500" cy="1433" r="3.6" fill="#b8372f" stroke-width="1.5"/>
+    <circle cx="580" cy="1425" r="3.6" fill="#d9a23b" stroke-width="1.5"/>
+    <circle cx="660" cy="1433" r="3.6" fill="#b8372f" stroke-width="1.5"/>
+    <circle cx="740" cy="1425" r="3.6" fill="#d9a23b" stroke-width="1.5"/>
+    <circle cx="820" cy="1433" r="3.6" fill="#b8372f" stroke-width="1.5"/>
+    <circle cx="900" cy="1425" r="3.6" fill="#d9a23b" stroke-width="1.5"/>
+
+    <!-- ===== 顶部主视觉：红绳挂灯笼 / 铜钱 / 2027 ===== -->
+    <path d="M434 28 Q585 48 736 28" fill="none" stroke="#3a2b27" stroke-width="6.6"/>
+    <path d="M434 28 Q585 48 736 28" fill="none" stroke="#b8372f" stroke-width="3.8"/>
+    <g fill="#d9a23b" stroke="none">
+      <circle cx="452" cy="30.2" r="1.9"/><circle cx="486" cy="33.6" r="1.9"/><circle cx="515" cy="35.9" r="1.9"/>
+      <circle cx="555" cy="37.6" r="1.9"/><circle cx="585" cy="38" r="1.9"/><circle cx="617" cy="37.6" r="1.9"/>
+      <circle cx="650" cy="36.2" r="1.9"/><circle cx="685" cy="33.6" r="1.9"/><circle cx="722" cy="29.5" r="1.9"/>
+    </g>
+    <use xlink:href="#plum" transform="translate(436 29) scale(0.6)"/>
+    <use xlink:href="#plum" transform="translate(734 29) scale(0.6)"/>
+    <path d="M468 32 L468 46 M498 34.5 L498 54 M538 37 L538 49 M570 38 L570 49 M602 38 L602 49 M634 37 L634 49 M668 35 L668 54 M706 31.6 L706 46" fill="none" stroke-width="1.6"/>
+    <use xlink:href="#lantern" transform="translate(468 46) scale(0.74)"/>
+    <use xlink:href="#coin" transform="translate(498 62) scale(0.7)"/>
+    <use xlink:href="#n2" transform="translate(526 52)"/>
+    <use xlink:href="#n0" transform="translate(558 52)"/>
+    <use xlink:href="#n2" transform="translate(590 52)"/>
+    <use xlink:href="#n7" transform="translate(622 52)"/>
+    <use xlink:href="#coin" transform="translate(668 62) scale(0.7)"/>
+    <use xlink:href="#lantern" transform="translate(706 46) scale(0.74)"/>
+    <use xlink:href="#spark" transform="translate(446 72) scale(0.6)"/>
+    <use xlink:href="#spark" transform="translate(513 88) scale(0.5)"/>
+    <use xlink:href="#spark" transform="translate(738 66) scale(0.5)"/>
+
+    <!-- 中缝上沿的梅花 -->
+    <use xlink:href="#plum" transform="translate(540 113) scale(0.8)"/>
+
+    <!-- 第 1 名卡片左上角外沿：梅花簇 -->
+    <use xlink:href="#plum" transform="translate(18 108)"/>
+    <use xlink:href="#plum" transform="translate(42 97) scale(0.65)"/>
+    <use xlink:href="#spark" transform="translate(8 90) scale(0.5)"/>
+
+    <!-- 第 1 行 -->
+    <use xlink:href="#ingot" transform="translate(64 356) scale(1.1)"/>
+    <use xlink:href="#ingot" transform="translate(104 356) scale(0.8)"/>
+    <use xlink:href="#spark" transform="translate(126 322) scale(0.7)"/>
+    <use xlink:href="#cloud" transform="translate(470 352) scale(1.1)"/>
+    <use xlink:href="#plum" transform="translate(588 332) scale(1.1)"/>
+    <use xlink:href="#plum" transform="translate(618 346) scale(0.7)"/>
+    <use xlink:href="#spark" transform="translate(642 312) scale(0.6)"/>
+    <use xlink:href="#lantern" transform="translate(1004 300) scale(0.8)"/>
+    <use xlink:href="#coin" transform="translate(958 320) scale(0.8)"/>
+
+    <!-- 第 2 行 -->
+    <use xlink:href="#plum" transform="translate(62 590)"/>
+    <use xlink:href="#plum" transform="translate(90 606) scale(0.7)"/>
+    <use xlink:href="#spark" transform="translate(110 570) scale(0.6)"/>
+    <use xlink:href="#cloud" transform="translate(450 610) scale(1.1)"/>
+    <use xlink:href="#lantern" transform="translate(570 548) scale(0.8)"/>
+    <use xlink:href="#coin" transform="translate(612 560) scale(0.8)"/>
+    <use xlink:href="#plum" transform="translate(1008 590)"/>
+    <use xlink:href="#ingot" transform="translate(950 618) scale(0.9)"/>
+    <use xlink:href="#spark" transform="translate(975 570) scale(0.7)"/>
+
+    <!-- 第 3 行 -->
+    <use xlink:href="#lantern" transform="translate(66 804) scale(0.8)"/>
+    <use xlink:href="#coin" transform="translate(112 816) scale(0.8)"/>
+    <use xlink:href="#cloud" transform="translate(420 880)"/>
+    <use xlink:href="#ingot" transform="translate(470 880)"/>
+    <use xlink:href="#plum" transform="translate(1000 850)"/>
+    <use xlink:href="#plum" transform="translate(1026 872) scale(0.7)"/>
+    <use xlink:href="#ingot" transform="translate(950 880) scale(0.9)"/>
+    <use xlink:href="#spark" transform="translate(1034 820) scale(0.6)"/>
+
+    <!-- 第 4 行 -->
+    <use xlink:href="#lantern" transform="translate(72 1062) scale(0.8)"/>
+    <use xlink:href="#plum" transform="translate(124 1112) scale(0.7)"/>
+    <use xlink:href="#spark" transform="translate(150 1076) scale(0.6)"/>
+    <use xlink:href="#ingot" transform="translate(440 1142) scale(0.9)"/>
+    <use xlink:href="#cloud" transform="translate(490 1142) scale(1.1)"/>
+    <use xlink:href="#ingot" transform="translate(1004 1142) scale(1.1)"/>
+    <use xlink:href="#ingot" transform="translate(964 1142) scale(0.8)"/>
+    <use xlink:href="#plum" transform="translate(940 1104) scale(0.8)"/>
+    <use xlink:href="#spark" transform="translate(1030 1100) scale(0.6)"/>
+
+    <!-- 第 5 行 -->
+    <use xlink:href="#lantern" transform="translate(66 1326) scale(0.85)"/>
+    <use xlink:href="#coin" transform="translate(112 1346) scale(0.8)"/>
+    <use xlink:href="#plum" transform="translate(140 1392) scale(0.8)"/>
+    <use xlink:href="#cloud" transform="translate(470 1404)"/>
+    <use xlink:href="#ingot" transform="translate(520 1404) scale(1.1)"/>
+    <use xlink:href="#lantern" transform="translate(1020 1326) scale(0.85)"/>
+    <use xlink:href="#coin" transform="translate(974 1350) scale(0.8)"/>
+    <use xlink:href="#spark" transform="translate(936 1332) scale(0.7)"/>
+  </g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiYzEwODU0NS03NjViLTQ1ZWQtODJhYy1jMGM5NzQyNzI4MzQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaOgpgLhY8R/ut+GpsjazozkAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpjZDkzMjhkYy0zNzI0LTRiYmItYWJhMi1kY2FmMmVkMzFiZjJscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoXRQXp41Tbw8anqjLwYSTiwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg7k4ogpH0AHtwHTcYyQwLqBsNQc8+cy46ZLucMGqf2cqkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaMD8tXIwKs1OXgiXumo4EpcAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIPKHy7HpF3kw8/+H3OOuEn705zr4t00gFow5tTvnwtXdZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GTrKZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmJjMTA4NTQ1LTc2NWItNDVlZC04MmFjLWMwYzk3NDI3MjgzNC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjhmNzY3ZWExLTBiMTQtNDI0ZC04N2JiLTIzNmM0NGQ5MTE1NHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDuTiiCkfQAe3AdNxjJDAuoGw1Bzz5zLjpku5wwap/ZyqJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggQvWElJt5DkweXIHV9tk5gI95Agjuti4XGEi358xSs4SiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggctbW/IjrUuCJKCNVOQSD54+9bBtMJkI8WIujiQ48gtJ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQLQmc/7bk173sP5960ZbSVCGXa1BrgCUtsVsw5qYVRYGtpSp6Ld2N47W8yjzeu1ZTfpByfJE4y7eTG9LsIFCZ6k=</c2pa:manifest></metadata></svg>
