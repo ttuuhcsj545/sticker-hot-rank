@@ -56,7 +56,7 @@ jobs:
           FULL_RANK_URL: ${{ vars.FULL_RANK_URL || 'https://t.me/你的机器人用户名?start=hot' }}
           FESTIVAL_SEARCH_URL_TEMPLATE: ${{ vars.FESTIVAL_SEARCH_URL_TEMPLATE || 'https://t.me/你的机器人用户名?start=search_{festival}' }}
           # 需要调试节日分支时临时打开：
-          INJECT_TEST_FESTIVAL: '1'
+          # INJECT_TEST_FESTIVAL: '1'
           # INJECT_TEST_FESTIVAL_MONTH: '12'
           # INJECT_TEST_FESTIVAL_DAY: '6'
 
