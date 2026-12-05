@@ -2,7 +2,8 @@ name: Generate Sticker Hot Ranking
 
 on:
   schedule:
-    - cron: '0 2 * * *' # 北京时间每天 10:00 自动运行
+    # 每周六北京时间 10:00（UTC 02:00）自动运行，提前覆盖接下来周日到周六一周的节日
+    - cron: '0 2 * * 6'
   workflow_dispatch:
 
 permissions:
@@ -18,7 +19,6 @@ jobs:
         with:
           node-version: '24'
 
-      # 安装 Noto Sans CJK，给 resvg 提供中文字体
       - name: Install CJK fonts
         run: |
           sudo apt-get update
@@ -33,6 +33,9 @@ jobs:
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
           TG_CHANNEL_USERNAME: ${{ secrets.TG_CHANNEL_USERNAME }}
+          # 改成你自己的机器人跳转链接：
+          FULL_RANK_URL: "https://t.me/你的机器人用户名?start=hot"
+          FESTIVAL_SEARCH_URL_TEMPLATE: "https://t.me/你的机器人用户名?start=search_{festival}"
         run: node scripts/generate.js
 
       - name: Commit and push
@@ -43,6 +46,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "内容无变化，跳过提交"
           else
-            git commit -m "chore: update hot ranking $(TZ='Asia/Shanghai' date +%Y-%m-%d)"
+            git commit -m "chore: update weekly hot ranking $(TZ='Asia/Shanghai' date +%Y-%m-%d)"
             git push
           fi
