@@ -2,7 +2,7 @@ name: Generate Sticker Hot Ranking
 
 on:
   schedule:
-    - cron: '0 2 * * *'
+    - cron: '0 2 * * *' # 北京时间每天 10:00 自动运行
   workflow_dispatch:
 
 permissions:
@@ -12,11 +12,11 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: '20'
+          node-version: '24'
 
       # 安装 Noto Sans CJK，给 resvg 提供中文字体
       - name: Install CJK fonts
@@ -32,6 +32,7 @@ jobs:
           HOT_API_BASE: ${{ secrets.HOT_API_BASE }}
           ADMIN_TOKEN: ${{ secrets.ADMIN_TOKEN }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
+          TG_CHANNEL_USERNAME: ${{ secrets.TG_CHANNEL_USERNAME }}
         run: node scripts/generate.js
 
       - name: Commit and push
@@ -42,6 +43,6 @@ jobs:
           if git diff --staged --quiet; then
             echo "内容无变化，跳过提交"
           else
-            git commit -m "chore: update hot ranking $(date -u +%Y-%m-%d)"
+            git commit -m "chore: update hot ranking $(TZ='Asia/Shanghai' date +%Y-%m-%d)"
             git push
           fi
