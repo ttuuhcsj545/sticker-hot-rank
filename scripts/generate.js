@@ -284,19 +284,22 @@ async function downloadAsPngDataUrl(url) {
   }
 }
 
-async function getSetData(setName, count) {
+async function getSetData(setName, count, fallbackCount = 0) {
   const r = await fetchWithTimeout(
     `https://api.telegram.org/bot${TG_BOT_TOKEN}/getStickerSet?name=${encodeURIComponent(setName)}`
   );
   const meta = await r.json();
   if (!meta?.ok) {
     console.warn(`[${setName}] getStickerSet 失败: ${meta?.description}`);
-    return { title: cleanTitle(setName) || setName, imgs: [] };
+    return { title: cleanTitle(setName) || setName, totalCount: fallbackCount, imgs: [] };
   }
   const rawTitle = meta.result.title || '';
   const title = cleanTitle(rawTitle) || cleanTitle(setName) || setName;
 
-  const stickers = (meta.result.stickers || []).slice(0, count);
+  const allStickers = Array.isArray(meta.result.stickers) ? meta.result.stickers : [];
+  const realCount = allStickers.length > 0 ? allStickers.length : fallbackCount;
+
+  const stickers = allStickers.slice(0, count);
   const imgs = await runPool(stickers, CONCURRENCY, async (st) => {
     const fileId = pickFileId(st);
     if (!fileId) return null;
@@ -315,7 +318,7 @@ async function getSetData(setName, count) {
     }
   });
 
-  return { title, imgs: imgs.filter(Boolean) };
+  return { title, totalCount: realCount, imgs: imgs.filter(Boolean) };
 }
 
 /* ==================== 渲染 ==================== */
@@ -437,7 +440,6 @@ async function publishToChannel(jpegBuf, rows, chinaDate, themeName) {
 
   const chatId = normalizeChatId(TG_CHANNEL_USERNAME);
 
-  // 1. 先单独发送 hot 图片
   const form = new FormData();
   form.append('chat_id', chatId);
   form.append('photo', new Blob([jpegBuf], { type: 'image/jpeg' }), 'hot.jpg');
@@ -453,7 +455,6 @@ async function publishToChannel(jpegBuf, rows, chinaDate, themeName) {
   }
   console.log(`✅ 已发送榜单图片至频道 ${chatId}`);
 
-  // 2. 再发送带说明与贴纸超链接的文本消息
   const text = buildChannelText(rows, chinaDate, themeName);
   const msgRes = await fetchWithTimeout(
     `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`,
@@ -485,13 +486,16 @@ async function main() {
   const top = sets.slice(0, MAX_SETS);
 
   const rows = await runPool(top, 4, async (s, i) => {
-    const data = await getSetData(s.set_name, PER_SET);
-    console.log(`[${i + 1}/${top.length}] ${s.set_name} → "${data.title}" (${data.imgs.length}张预览)`);
+    const fallbackCount = Number(s.total_count) || 0;
+    const data = await getSetData(s.set_name, PER_SET, fallbackCount);
+    console.log(
+      `[${i + 1}/${top.length}] ${s.set_name} → "${data.title}" (${data.totalCount}张真实 / ${data.imgs.length}张预览)`
+    );
     return {
       rank: i + 1,
       setName: s.set_name,
       title: data.title,
-      total: Number(s.total_count) || 0,
+      total: data.totalCount,
       imgs: data.imgs,
     };
   });
