@@ -7,10 +7,19 @@ const API_BASE = process.env.HOT_API_BASE;
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 const TG_BOT_TOKEN = process.env.TG_BOT_TOKEN;
 const TG_CHANNEL_USERNAME = process.env.TG_CHANNEL_USERNAME;
+
+// 内联按钮链接配置（可在 GitHub Actions env / variables 中配置）
+const FULL_RANK_URL = process.env.FULL_RANK_URL || 'https://t.me/your_bot?start=hot';
+// 支持 {festival}（URL编码后）与 {raw_festival} 占位符
+const FESTIVAL_SEARCH_URL_TEMPLATE =
+  process.env.FESTIVAL_SEARCH_URL_TEMPLATE || 'https://t.me/your_bot?start=q_{festival}';
+
+const DOODLE_DIR = path.resolve(process.env.DOODLE_DIR || 'templates/doodles');
 const MAX_SETS = 10;
 const PER_SET = 5;
 const JPEG_QUALITY = 84;
 const CONCURRENCY = 6;
+const LOOKAHEAD_DAYS = 7; // 向前检测未来 7 天（含当天，覆盖周日到周六完整一周）
 
 /* ==================== 布局（3:4 竖屏 1080x1440） ==================== */
 const WIDTH = 1080;
@@ -38,8 +47,89 @@ const THUMB = Math.max(48, Math.min(AVAIL_THUMB_W, AVAIL_THUMB_H));
 
 const FONT_FAMILY = "'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif";
 
-/* ==================== 主题库（每次运行按日期/种子切换，避免千篇一律） ==================== */
-const THEMES = [
+/* ==================== 精准中国传统农历节日公历对照表（2025-2035） ==================== */
+// 格式: { year: [month, day] }
+const LUNAR_FESTIVAL_DATES = {
+  spring_festival: {
+    // 正月初一（中国春节）
+    2025: [1, 29],
+    2026: [2, 17],
+    2027: [2, 6],
+    2028: [1, 26],
+    2029: [2, 13],
+    2030: [2, 3],
+    2031: [1, 23],
+    2032: [2, 11],
+    2033: [1, 31],
+    2034: [2, 19],
+    2035: [2, 8],
+  },
+  lantern_festival: {
+    // 正月十五（元宵节）
+    2025: [2, 12],
+    2026: [3, 3],
+    2027: [2, 20],
+    2028: [2, 9],
+    2029: [2, 27],
+    2030: [2, 17],
+    2031: [2, 6],
+    2032: [2, 25],
+    2033: [2, 14],
+    2034: [3, 5],
+    2035: [2, 22],
+  },
+  dragon_boat: {
+    // 五月初五（端午节）
+    2025: [5, 31],
+    2026: [6, 19],
+    2027: [6, 9],
+    2028: [5, 28],
+    2029: [6, 16],
+    2030: [6, 5],
+    2031: [6, 24],
+    2032: [6, 12],
+    2033: [6, 1],
+    2034: [6, 20],
+    2035: [6, 10],
+  },
+  mid_autumn: {
+    // 八月十五（中秋节）
+    2025: [10, 6],
+    2026: [9, 25],
+    2027: [9, 15],
+    2028: [10, 3],
+    2029: [9, 22],
+    2030: [9, 12],
+    2031: [10, 1],
+    2032: [9, 19],
+    2033: [9, 8],
+    2034: [9, 27],
+    2035: [9, 16],
+  },
+};
+
+/* ==================== 节日与涂鸦模板映射 ==================== */
+// svgFile 对应 templates/doodles/ 下的文件名（无需写 .svg 后缀）
+const FESTIVALS = [
+  { id: 'spring_festival', name: '春节', lunarKey: 'spring_festival', svgFile: 'spring-festival', fallbackTheme: '朱砂暖金' },
+  { id: 'lantern_festival', name: '元宵节', lunarKey: 'lantern_festival', svgFile: 'lantern-festival', fallbackTheme: '朱砂暖金' },
+  { id: 'dragon_boat', name: '端午节', lunarKey: 'dragon_boat', svgFile: 'dragon-boat', fallbackTheme: '青瓷薄雾' },
+  { id: 'mid_autumn', name: '中秋节', lunarKey: 'mid_autumn', svgFile: 'mid-autumn', fallbackTheme: '暮色栗棕' },
+  { id: 'new_year', name: '元旦', month: 1, day: 1, svgFile: 'new-year', fallbackTheme: '宣纸暖岩' },
+  { id: 'valentines', name: '情人节', month: 2, day: 14, svgFile: 'valentines', fallbackTheme: '桃灰纸感' },
+  { id: 'april_fools', name: '愚人节', month: 4, day: 1, svgFile: 'april-fools', fallbackTheme: '苔绿陶土' },
+  { id: 'labor_day', name: '劳动节', month: 5, day: 1, svgFile: 'labor-day', fallbackTheme: '青瓷薄雾' },
+  { id: 'childrens_day', name: '儿童节', month: 6, day: 1, svgFile: 'childrens-day', fallbackTheme: '青瓷薄雾' },
+  { id: 'national_day', name: '国庆节', month: 10, day: 1, svgFile: 'national-day', fallbackTheme: '朱砂暖金' },
+  { id: 'halloween', name: '万圣夜', month: 10, day: 31, svgFile: 'halloween', fallbackTheme: '暮色栗棕' },
+  { id: 'christmas', name: '圣诞节', month: 12, day: 25, svgFile: 'christmas', fallbackTheme: '暮色栗棕' },
+];
+
+// 无节日时的日常涂鸦文件名列表（会自动轮换，目录里放几个就轮换几个）
+const DAILY_DOODLE_FILES = ['daily-1', 'daily-2', 'daily-3', 'daily-4'];
+
+/* ==================== 内置兜底主题库（当未提供 SVG 或未提取出彩色时使用） ==================== */
+const FALLBACK_THEMES = [
   {
     name: '宣纸暖岩',
     bgStart: '#f5f1e8',
@@ -57,6 +147,24 @@ const THEMES = [
     rank2: { bg: '#44403c', fg: '#fafaf9' },
     rank3: { bg: '#0f766e', fg: '#f0fdfa' },
     rankOther: { bg: 'rgba(28, 25, 23, 0.08)', fg: '#44403c' },
+  },
+  {
+    name: '朱砂暖金',
+    bgStart: '#f8efe9',
+    bgEnd: '#eedcd2',
+    ink: '#291512',
+    muted: '#785650',
+    rule: 'rgba(185, 28, 28, 0.15)',
+    cardBg: '#fffaf7',
+    cardBorder: 'rgba(185, 28, 28, 0.12)',
+    thumbBg: '#f2e3da',
+    tagBg: 'rgba(185, 28, 28, 0.10)',
+    tagFg: '#991b1b',
+    accent: '#b91c1c',
+    rank1: { bg: '#b91c1c', fg: '#fffbeb' },
+    rank2: { bg: '#b45309', fg: '#ffffff' },
+    rank3: { bg: '#374151', fg: '#ffffff' },
+    rankOther: { bg: 'rgba(41, 21, 18, 0.07)', fg: '#4a2c27' },
   },
   {
     name: '青瓷薄雾',
@@ -113,24 +221,6 @@ const THEMES = [
     rankOther: { bg: 'rgba(27, 34, 23, 0.07)', fg: '#333d2d' },
   },
   {
-    name: '靛蓝夜航',
-    bgStart: '#0f172a',
-    bgEnd: '#172554',
-    ink: '#f1f5f9',
-    muted: '#94a3b8',
-    rule: 'rgba(241, 245, 249, 0.12)',
-    cardBg: '#162038',
-    cardBorder: 'rgba(148, 163, 184, 0.14)',
-    thumbBg: '#0c1324',
-    tagBg: 'rgba(56, 189, 248, 0.14)',
-    tagFg: '#7dd3fc',
-    accent: '#38bdf8',
-    rank1: { bg: '#38bdf8', fg: '#082f49' },
-    rank2: { bg: '#a78bfa', fg: '#1e1b4b' },
-    rank3: { bg: '#34d399', fg: '#022c22' },
-    rankOther: { bg: 'rgba(241, 245, 249, 0.08)', fg: '#cbd5e1' },
-  },
-  {
     name: '桃灰纸感',
     bgStart: '#f7efec',
     bgEnd: '#eadfd9',
@@ -150,21 +240,7 @@ const THEMES = [
   },
 ];
 
-function pickTheme(seedStr) {
-  if (process.env.THEME_NAME) {
-    const found = THEMES.find((t) => t.name === process.env.THEME_NAME);
-    if (found) return found;
-  }
-  let hash = 2166136261;
-  const input = `${seedStr}#${process.env.GITHUB_RUN_ID || ''}`;
-  for (let i = 0; i < input.length; i++) {
-    hash ^= input.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return THEMES[(hash >>> 0) % THEMES.length];
-}
-
-/* ==================== 中国时间与日期格式化 ==================== */
+/* ==================== 中国时间与未来一周节日检测 ==================== */
 function getChinaDateInfo(date = new Date()) {
   const parts = new Intl.DateTimeFormat('zh-CN', {
     timeZone: 'Asia/Shanghai',
@@ -175,13 +251,289 @@ function getChinaDateInfo(date = new Date()) {
   }).formatToParts(date);
 
   const map = Object.fromEntries(parts.filter((p) => p.type !== 'literal').map((p) => [p.type, p.value]));
-  const dateText = `${map.year}年${map.month}月${map.day}日`;
+  const year = Number(map.year);
+  const month = Number(map.month);
+  const day = Number(map.day);
   const weekdayText = map.weekday?.startsWith('周') ? map.weekday : `周${map.weekday || ''}`;
-  const seedKey = `${map.year}-${map.month}-${map.day}`;
+  const dateText = `${year}年${month}月${day}日`;
+  const seedKey = `${year}-${month}-${day}`;
+
   return {
+    year,
+    month,
+    day,
+    weekdayText,
     fullLabel: `${dateText} · ${weekdayText}`,
     seedKey,
   };
+}
+
+function getFestivalDateForYear(fest, year) {
+  if (fest.lunarKey) {
+    const pair = LUNAR_FESTIVAL_DATES[fest.lunarKey]?.[year];
+    if (!pair) return null;
+    return { month: pair[0], day: pair[1] };
+  }
+  return { month: fest.month, day: fest.day };
+}
+
+// 向前检测未来 7 天（含当天，例如周日运行检测周日~下周六）
+function findUpcomingFestival(chinaDate, lookaheadDays = LOOKAHEAD_DAYS) {
+  const startUtc = Date.UTC(chinaDate.year, chinaDate.month - 1, chinaDate.day);
+  const dayMs = 86400000;
+
+  for (let offset = 0; offset < lookaheadDays; offset++) {
+    const targetDate = new Date(startUtc + offset * dayMs);
+    const ty = targetDate.getUTCFullYear();
+    const tm = targetDate.getUTCMonth() + 1;
+    const td = targetDate.getUTCDate();
+
+    for (const fest of FESTIVALS) {
+      const fd = getFestivalDateForYear(fest, ty);
+      if (fd && fd.month === tm && fd.day === td) {
+        return {
+          ...fest,
+          daysUntil: offset, // 0 = 就是今天，1~6 = 还有几天
+          targetDateLabel: `${tm}月${td}日`,
+        };
+      }
+    }
+  }
+  return null;
+}
+
+/* ==================== SVG 涂鸦模板加载与自动吸色配色 ==================== */
+function parseColorToRgb(raw) {
+  if (!raw) return null;
+  const s = raw.trim().toLowerCase();
+  if (s === 'none' || s === 'transparent' || s.startsWith('url(')) return null;
+
+  const hexMatch = s.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (hexMatch) {
+    let h = hexMatch[1];
+    if (h.length === 3) h = h.split('').map((c) => c + c).join('');
+    return {
+      r: parseInt(h.slice(0, 2), 16),
+      g: parseInt(h.slice(2, 4), 16),
+      b: parseInt(h.slice(4, 6), 16),
+    };
+  }
+
+  const rgbMatch = s.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/);
+  if (rgbMatch) {
+    const alpha = rgbMatch[4] !== undefined ? Number(rgbMatch[4]) : 1;
+    if (alpha < 0.25) return null;
+    return {
+      r: Math.min(255, Math.round(Number(rgbMatch[1]))),
+      g: Math.min(255, Math.round(Number(rgbMatch[2]))),
+      b: Math.min(255, Math.round(Number(rgbMatch[3]))),
+    };
+  }
+  return null;
+}
+
+function rgbToHsl({ r, g, b }) {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  if (max === min) return { h: 0, s: 0, l };
+
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+  else if (max === gn) h = (bn - rn) / d + 2;
+  else h = (rn - gn) / d + 4;
+  return { h: Math.round(h * 60), s, l };
+}
+
+function hslToHex(h, s, l) {
+  const hue = ((h % 360) + 360) % 360;
+  const sat = Math.max(0, Math.min(1, s));
+  const lig = Math.max(0, Math.min(1, l));
+  const c = (1 - Math.abs(2 * lig - 1)) * sat;
+  const x = c * (1 - Math.abs(((hue / 60) % 2) - 1));
+  const m = lig - c / 2;
+  let r = 0, g = 0, b = 0;
+  if (hue < 60) [r, g, b] = [c, x, 0];
+  else if (hue < 120) [r, g, b] = [x, c, 0];
+  else if (hue < 180) [r, g, b] = [0, c, x];
+  else if (hue < 240) [r, g, b] = [0, x, c];
+  else if (hue < 300) [r, g, b] = [x, 0, c];
+  else [r, g, b] = [c, 0, x];
+
+  const toHex = (v) => Math.round((v + m) * 255).toString(16).padStart(2, '0');
+  return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+}
+
+function extractDominantColors(svgContent) {
+  const colorRegex = /(?:fill|stroke|stop-color)\s*=\s*["']([^"']+)["']/gi;
+  const buckets = new Map();
+  let match;
+
+  while ((match = colorRegex.exec(svgContent)) !== null) {
+    const rgb = parseColorToRgb(match[1]);
+    if (!rgb) continue;
+    const hsl = rgbToHsl(rgb);
+    if (hsl.l < 0.08 || hsl.l > 0.94 || hsl.s < 0.14) continue;
+
+    const bucketKey = `${Math.round(hsl.h / 15) * 15}`;
+    const prev = buckets.get(bucketKey) || { count: 0, score: 0, bestHsl: hsl };
+    const vividScore = hsl.s * (1 - Math.abs(hsl.l - 0.5));
+    prev.count += 1;
+    prev.score += 1 + vividScore * 2;
+    if (vividScore > prev.bestHsl.s * (1 - Math.abs(prev.bestHsl.l - 0.5))) {
+      prev.bestHsl = hsl;
+    }
+    buckets.set(bucketKey, prev);
+  }
+
+  return Array.from(buckets.values())
+    .sort((a, b) => b.score - a.score)
+    .map((b) => b.bestHsl);
+}
+
+function buildThemeFromSvg(svgContent, defaultLabel) {
+  const palette = extractDominantColors(svgContent);
+  if (palette.length === 0) return null;
+
+  const primary = palette[0];
+  const secondary = palette[1] || { h: (primary.h + 150) % 360, s: 0.55, l: 0.45 };
+
+  // 支持在 SVG 注释里声明: <!-- theme: dark | name: 万圣特辑 -->
+  const metaNameMatch = svgContent.match(/name\s*:\s*([^|\->\n]+)/i);
+  const label = metaNameMatch ? metaNameMatch[1].trim() : defaultLabel;
+  const preferDark =
+    /theme\s*:\s*dark/i.test(svgContent) ||
+    (!/theme\s*:\s*light/i.test(svgContent) && primary.l > 0.68);
+
+  if (preferDark) {
+    const accentHex = hslToHex(primary.h, Math.min(0.85, Math.max(0.55, primary.s)), 0.62);
+    const secondHex = hslToHex(secondary.h, Math.min(0.80, Math.max(0.50, secondary.s)), 0.65);
+    return {
+      name: label,
+      bgStart: hslToHex(primary.h, 0.28, 0.10),
+      bgEnd: hslToHex((primary.h + 12) % 360, 0.32, 0.15),
+      ink: '#f5f3ef',
+      muted: hslToHex(primary.h, 0.14, 0.68),
+      rule: 'rgba(245, 243, 239, 0.12)',
+      cardBg: hslToHex(primary.h, 0.24, 0.14),
+      cardBorder: 'rgba(245, 243, 239, 0.11)',
+      thumbBg: hslToHex(primary.h, 0.26, 0.09),
+      tagBg: `${accentHex}24`,
+      tagFg: hslToHex(primary.h, 0.80, 0.76),
+      accent: accentHex,
+      rank1: { bg: accentHex, fg: '#111827' },
+      rank2: { bg: '#e5e7eb', fg: '#111827' },
+      rank3: { bg: secondHex, fg: '#111827' },
+      rankOther: { bg: 'rgba(245, 243, 239, 0.08)', fg: '#d6d3d1' },
+    };
+  }
+
+  const accentHex = hslToHex(primary.h, Math.min(0.82, Math.max(0.52, primary.s)), 0.38);
+  const secondHex = hslToHex(secondary.h, Math.min(0.75, Math.max(0.45, secondary.s)), 0.40);
+  const thirdHex = hslToHex((primary.h + 210) % 360, 0.55, 0.38);
+
+  return {
+    name: label,
+    bgStart: hslToHex(primary.h, 0.22, 0.94),
+    bgEnd: hslToHex(primary.h, 0.25, 0.89),
+    ink: hslToHex(primary.h, 0.24, 0.14),
+    muted: hslToHex(primary.h, 0.14, 0.42),
+    rule: 'rgba(28, 25, 23, 0.12)',
+    cardBg: hslToHex(primary.h, 0.28, 0.98),
+    cardBorder: 'rgba(28, 25, 23, 0.10)',
+    thumbBg: hslToHex(primary.h, 0.20, 0.91),
+    tagBg: `${accentHex}18`,
+    tagFg: accentHex,
+    accent: accentHex,
+    rank1: { bg: accentHex, fg: '#ffffff' },
+    rank2: { bg: secondHex, fg: '#ffffff' },
+    rank3: { bg: thirdHex, fg: '#ffffff' },
+    rankOther: { bg: 'rgba(28, 25, 23, 0.07)', fg: hslToHex(primary.h, 0.20, 0.26) },
+  };
+}
+
+function hashSeed(str) {
+  let hash = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    hash ^= str.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+// 拆解外部 SVG，分离底层氛围与顶层涂鸦覆盖层
+function splitSvgLayers(rawSvg) {
+  const inner = rawSvg
+    .replace(/<\?xml[\s\S]*?\?>/gi, '')
+    .replace(/<!DOCTYPE[\s\S]*?>/gi, '')
+    .replace(/^[\s\S]*?<svg[^>]*>/i, '')
+    .replace(/<\/svg>\s*$/i, '')
+    .trim();
+
+  const backdropMatch = inner.match(/<g[^>]*id=["']layer-backdrop["'][^>]*>[\s\S]*?<\/g>/i);
+  if (backdropMatch) {
+    const backdrop = backdropMatch[0];
+    const overlay = inner.replace(backdrop, '').trim();
+    return { backdrop, overlay };
+  }
+
+  // 若 AI 生成的 SVG 未分 layer-backdrop / layer-doodle-overlay，整体作为顶层涂鸦覆盖
+  return { backdrop: '', overlay: inner };
+}
+
+async function resolveDoodleAndTheme(chinaDate, festival) {
+  const seed = `${chinaDate.seedKey}#${process.env.GITHUB_RUN_ID || ''}`;
+  let candidateFile = null;
+
+  if (festival) {
+    candidateFile = festival.svgFile;
+  } else {
+    // 优先扫描目录里实际存在的 daily-*.svg，若不存在则按列表轮换
+    try {
+      const files = await fs.readdir(DOODLE_DIR);
+      const dailyFiles = files
+        .filter((f) => /^daily-.*\.svg$/i.test(f))
+        .map((f) => f.replace(/\.svg$/i, ''))
+        .sort();
+      const pool = dailyFiles.length > 0 ? dailyFiles : DAILY_DOODLE_FILES;
+      candidateFile = pool[hashSeed(seed) % pool.length];
+    } catch {
+      candidateFile = DAILY_DOODLE_FILES[hashSeed(seed) % DAILY_DOODLE_FILES.length];
+    }
+  }
+
+  let svgRaw = '';
+  if (candidateFile) {
+    const fullPath = path.join(DOODLE_DIR, `${candidateFile}.svg`);
+    try {
+      svgRaw = await fs.readFile(fullPath, 'utf8');
+      console.log(`🎨 已加载涂鸦模板: ${path.relative(process.cwd(), fullPath)}`);
+    } catch {
+      console.log(`ℹ️ 未找到涂鸦文件 ${candidateFile}.svg，使用内置配色主题`);
+    }
+  }
+
+  const layers = svgRaw ? splitSvgLayers(svgRaw) : { backdrop: '', overlay: '' };
+  const autoTheme = svgRaw
+    ? buildThemeFromSvg(svgRaw, festival ? `${festival.name}限定` : '周榜特辑')
+    : null;
+
+  let theme = autoTheme;
+  if (!theme) {
+    if (festival?.fallbackTheme) {
+      theme = FALLBACK_THEMES.find((t) => t.name === festival.fallbackTheme);
+    }
+    if (!theme) {
+      theme = FALLBACK_THEMES[hashSeed(seed) % FALLBACK_THEMES.length];
+    }
+  }
+
+  return { theme, layers };
 }
 
 /* ==================== 工具函数 ==================== */
@@ -233,6 +585,12 @@ function normalizeChatId(raw) {
 
 function buildStickerUrl(setName) {
   return `https://t.me/addstickers/${encodeURIComponent(setName)}`;
+}
+
+function buildFestivalSearchUrl(festivalName) {
+  return FESTIVAL_SEARCH_URL_TEMPLATE
+    .replace(/\{festival\}/g, encodeURIComponent(festivalName))
+    .replace(/\{raw_festival\}/g, festivalName);
 }
 
 async function fetchWithTimeout(url, init = {}, timeoutMs = 12000) {
@@ -412,12 +770,19 @@ function renderCard(cardX, cardY, rank, title, total, imgs, theme) {
 }
 
 /* ==================== Telegram 频道推送 ==================== */
-function buildChannelText(rows, chinaDate, themeName) {
-  const lines = [
-    `<b>热门贴纸榜 · ${escapeHtml(chinaDate.fullLabel)}</b>`,
-    `本期共收录 Top ${rows.length} 套热门贴纸，点击下方名称即可直达添加：`,
-    '',
-  ];
+function buildChannelText(rows, chinaDate, festival) {
+  const lines = [`<b>热门贴纸周榜 · ${escapeHtml(chinaDate.fullLabel)}</b>`];
+
+  if (festival) {
+    const countdownText =
+      festival.daysUntil === 0
+        ? `🎉 今天正是<b>${escapeHtml(festival.name)}</b>，本期已切换为节日限定涂鸦与主题！`
+        : `🎉 距离<b>${escapeHtml(festival.name)}</b>（${escapeHtml(festival.targetDateLabel)}）还有 <b>${festival.daysUntil}</b> 天，提前换上节日限定涂鸦与氛围！`;
+    lines.push(countdownText);
+  }
+
+  lines.push(`本期共整理 Top ${rows.length} 套热门贴纸，点击下方名称即可直达添加：`);
+  lines.push('');
 
   for (const r of rows) {
     const num = String(r.rank).padStart(2, '0');
@@ -428,11 +793,32 @@ function buildChannelText(rows, chinaDate, themeName) {
   }
 
   lines.push('');
-  lines.push(`榜单由自动化脚本定时更新 · 今日视觉风格：${escapeHtml(themeName)}`);
+  lines.push('数据按每周热度自动汇总更新，点击下方按钮可查看更多榜单或搜索相关贴纸。');
   return lines.join('\n');
 }
 
-async function publishToChannel(jpegBuf, rows, chinaDate, themeName) {
+function buildInlineKeyboard(festival) {
+  const buttons = [
+    {
+      text: '查看完整热榜',
+      url: FULL_RANK_URL,
+    },
+  ];
+
+  if (festival) {
+    buttons.push({
+      text: `查看相关「${festival.name}」贴纸`,
+      url: buildFestivalSearchUrl(festival.name),
+    });
+  }
+
+  // 每行放 1 个按钮，避免按钮文字较长时在手机端被截断
+  return {
+    inline_keyboard: buttons.map((btn) => [btn]),
+  };
+}
+
+async function publishToChannel(jpegBuf, rows, chinaDate, festival) {
   if (!TG_BOT_TOKEN || !TG_CHANNEL_USERNAME) {
     console.log('ℹ️ 未配置 TG_BOT_TOKEN 或 TG_CHANNEL_USERNAME，跳过频道推送');
     return;
@@ -440,6 +826,7 @@ async function publishToChannel(jpegBuf, rows, chinaDate, themeName) {
 
   const chatId = normalizeChatId(TG_CHANNEL_USERNAME);
 
+  // 1. 单独发送 hot 图片
   const form = new FormData();
   form.append('chat_id', chatId);
   form.append('photo', new Blob([jpegBuf], { type: 'image/jpeg' }), 'hot.jpg');
@@ -455,7 +842,10 @@ async function publishToChannel(jpegBuf, rows, chinaDate, themeName) {
   }
   console.log(`✅ 已发送榜单图片至频道 ${chatId}`);
 
-  const text = buildChannelText(rows, chinaDate, themeName);
+  // 2. 发送带超链接、节日倒计时和内联按钮的文本消息
+  const text = buildChannelText(rows, chinaDate, festival);
+  const replyMarkup = buildInlineKeyboard(festival);
+
   const msgRes = await fetchWithTimeout(
     `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`,
     {
@@ -466,6 +856,7 @@ async function publishToChannel(jpegBuf, rows, chinaDate, themeName) {
         text,
         parse_mode: 'HTML',
         disable_web_page_preview: true,
+        reply_markup: replyMarkup,
       }),
     },
     15000
@@ -474,13 +865,23 @@ async function publishToChannel(jpegBuf, rows, chinaDate, themeName) {
   if (!msgRes.ok || !msgJson?.ok) {
     throw new Error(`发送文本消息失败: ${JSON.stringify(msgJson)}`);
   }
-  console.log(`✅ 已发送榜单链接说明消息至频道 ${chatId}`);
+  console.log(`✅ 已发送榜单链接与内联按钮消息至频道 ${chatId}`);
 }
 
 /* ==================== 主流程 ==================== */
 async function main() {
   const chinaDate = getChinaDateInfo(new Date());
-  const theme = pickTheme(chinaDate.seedKey);
+  const festival = findUpcomingFestival(chinaDate, LOOKAHEAD_DAYS);
+
+  if (festival) {
+    console.log(
+      `🎊 检测到未来一周内节日: ${festival.name}（${festival.targetDateLabel}，距今 ${festival.daysUntil} 天）`
+    );
+  } else {
+    console.log('📅 未来 7 天内无特定节日，使用日常周榜涂鸦模板');
+  }
+
+  const { theme, layers } = await resolveDoodleAndTheme(chinaDate, festival);
 
   const sets = await fetchHotSets();
   const top = sets.slice(0, MAX_SETS);
@@ -514,6 +915,12 @@ async function main() {
   );
   p.push(`<rect width="${WIDTH}" height="${HEIGHT}" fill="url(#bg)"/>`);
 
+  // 底层环境纹理 / 水印层
+  if (layers.backdrop) {
+    p.push(layers.backdrop);
+  }
+
+  // 顶部栏
   const barY = PAD + 14;
   p.push(`<rect x="${PAD}" y="${barY}" width="6" height="32" rx="3" fill="${theme.accent}"/>`);
   p.push(
@@ -521,9 +928,13 @@ async function main() {
       `热门贴纸榜` +
       `</text>`
   );
+
+  const subText = festival
+    ? `${festival.name}${festival.daysUntil === 0 ? ' · 今日特辑' : ` · 还有${festival.daysUntil}天`}`
+    : `Top ${rows.length} · ${theme.name}`;
   p.push(
-    `<text x="${PAD + 176}" y="${barY + 24}" font-size="15" font-weight="500" fill="${theme.muted}">` +
-      `前 ${rows.length} 套 · ${theme.name}` +
+    `<text x="${PAD + 176}" y="${barY + 24}" font-size="15" font-weight="600" fill="${festival ? theme.accent : theme.muted}">` +
+      `${escapeXml(subText)}` +
       `</text>`
   );
   p.push(
@@ -536,6 +947,7 @@ async function main() {
       `stroke="${theme.rule}" stroke-width="1.5"/>`
   );
 
+  // 10 张贴纸卡片
   for (let i = 0; i < rows.length; i++) {
     const col = i % COLS;
     const row = Math.floor(i / COLS);
@@ -543,6 +955,11 @@ async function main() {
     const cardY = PAD + HEADER_H + HEADER_GAP + row * (CARD_H + ROW_GAP);
     const r = rows[i];
     p.push(renderCard(cardX, cardY, r.rank, r.title, r.total, r.imgs, theme));
+  }
+
+  // 顶层涂鸦覆盖层（压在卡片边缘和顶部留白处）
+  if (layers.overlay) {
+    p.push(layers.overlay);
   }
 
   p.push('</svg>');
@@ -572,7 +989,7 @@ async function main() {
       `${WIDTH}x${HEIGHT} | ${(jpegBuf.length / 1024).toFixed(1)} KB`
   );
 
-  await publishToChannel(jpegBuf, rows, chinaDate, theme.name);
+  await publishToChannel(jpegBuf, rows, chinaDate, festival);
 }
 
 main().catch((e) => {
