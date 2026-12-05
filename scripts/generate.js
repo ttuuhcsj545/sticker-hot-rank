@@ -8,40 +8,197 @@ const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 const TG_BOT_TOKEN = process.env.TG_BOT_TOKEN;
 const MAX_SETS = 10;
 const PER_SET = 5;
-const JPEG_QUALITY = 82;
+const JPEG_QUALITY = 84;
+const CONCURRENCY = 6;
 
 /* ==================== 布局（3:4 竖屏 1080x1440） ==================== */
 const WIDTH = 1080;
 const HEIGHT = 1440;
-const PAD = 20;                 // 画布外边距
-const HEADER_H = 60;            // 标题栏高度
-const HEADER_GAP = 12;          // 标题栏与卡片间距
-const COL_GAP = 14;             // 卡片横向间距
+const PAD = 28;                 // 画布外边距
+const HEADER_H = 68;            // 顶部栏高度
+const HEADER_GAP = 16;          // 顶部栏与网格间距
+const COL_GAP = 16;             // 卡片横向间距
 const ROW_GAP = 14;             // 卡片纵向间距
-const COLS = 2;                 // 每行卡片数
-const ROWS = 5;                 // 卡片行数
-const CARD_PAD = 14;            // 卡片内部边距
-const THUMB_GAP = 6;            // 缩略图间距
-const CARD_RADIUS = 16;         // 卡片圆角
-const THUMB_RADIUS = 12;        // 缩略图圆角
+const COLS = 2;                 // 每行 2 列
+const ROWS = 5;                 // 共 5 行（10 个贴纸包）
+const CARD_PAD_X = 16;          // 卡片左右内边距
+const CARD_PAD_Y = 13;          // 卡片上下内边距
+const CARD_HEAD_H = 30;         // 卡片头部单行高度
+const HEAD_THUMB_GAP = 10;      // 卡片头部与缩略图间距
+const THUMB_GAP = 7;            // 缩略图间距
+const CARD_RADIUS = 14;         // 卡片圆角
+const THUMB_RADIUS = 10;        // 缩略图圆角
 
 const CARD_W = Math.floor((WIDTH - PAD * 2 - COL_GAP * (COLS - 1)) / COLS);
 const CARD_H = Math.floor((HEIGHT - PAD * 2 - HEADER_H - HEADER_GAP - ROW_GAP * (ROWS - 1)) / ROWS);
-const THUMB = Math.floor((CARD_W - CARD_PAD * 2 - THUMB_GAP * (PER_SET - 1)) / PER_SET);
-// 标题区高度约 52，剩余空间居中缩略图
-const THUMB_Y_OFFSET = CARD_PAD + 52 + Math.floor((CARD_H - CARD_PAD * 2 - 52 - THUMB) / 2);
+const AVAIL_THUMB_H = CARD_H - CARD_PAD_Y * 2 - CARD_HEAD_H - HEAD_THUMB_GAP;
+const AVAIL_THUMB_W = Math.floor((CARD_W - CARD_PAD_X * 2 - THUMB_GAP * (PER_SET - 1)) / PER_SET);
+const THUMB = Math.max(48, Math.min(AVAIL_THUMB_W, AVAIL_THUMB_H));
 
 const FONT_FAMILY = "'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif";
 
-/* ==================== 工具 ==================== */
-const escapeXml = (s) => String(s)
-  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+/* ==================== 主题库（每次运行按日期/种子切换，避免千篇一律） ==================== */
+const THEMES = [
+  {
+    name: '宣纸暖岩',
+    bgStart: '#f5f1e8',
+    bgEnd: '#ebe4d5',
+    ink: '#1c1917',
+    muted: '#6b635b',
+    rule: 'rgba(28, 25, 23, 0.12)',
+    cardBg: '#fcfaf5',
+    cardBorder: 'rgba(28, 25, 23, 0.11)',
+    thumbBg: '#efe9dc',
+    tagBg: 'rgba(28, 25, 23, 0.06)',
+    tagFg: '#575049',
+    accent: '#b45309',
+    rank1: { bg: '#b45309', fg: '#fffbeb' },
+    rank2: { bg: '#44403c', fg: '#fafaf9' },
+    rank3: { bg: '#0f766e', fg: '#f0fdfa' },
+    rankOther: { bg: 'rgba(28, 25, 23, 0.08)', fg: '#44403c' },
+  },
+  {
+    name: '青瓷薄雾',
+    bgStart: '#eef4f2',
+    bgEnd: '#dfeae6',
+    ink: '#132a28',
+    muted: '#526d69',
+    rule: 'rgba(19, 42, 40, 0.12)',
+    cardBg: '#f9fcfb',
+    cardBorder: 'rgba(19, 42, 40, 0.10)',
+    thumbBg: '#e4efeb',
+    tagBg: 'rgba(15, 118, 110, 0.09)',
+    tagFg: '#115e59',
+    accent: '#0f766e',
+    rank1: { bg: '#0f766e', fg: '#ffffff' },
+    rank2: { bg: '#2563eb', fg: '#ffffff' },
+    rank3: { bg: '#c2410c', fg: '#ffffff' },
+    rankOther: { bg: 'rgba(19, 42, 40, 0.07)', fg: '#294643' },
+  },
+  {
+    name: '暮色栗棕',
+    bgStart: '#181412',
+    bgEnd: '#241c18',
+    ink: '#f5efe8',
+    muted: '#a89b8e',
+    rule: 'rgba(245, 239, 232, 0.12)',
+    cardBg: '#211a16',
+    cardBorder: 'rgba(245, 239, 232, 0.10)',
+    thumbBg: '#16110e',
+    tagBg: 'rgba(251, 191, 36, 0.12)',
+    tagFg: '#fcd34d',
+    accent: '#f59e0b',
+    rank1: { bg: '#f59e0b', fg: '#181412' },
+    rank2: { bg: '#e7e5e4', fg: '#181412' },
+    rank3: { bg: '#fb7185', fg: '#181412' },
+    rankOther: { bg: 'rgba(245, 239, 232, 0.08)', fg: '#d6cbc0' },
+  },
+  {
+    name: '苔绿陶土',
+    bgStart: '#f2f3ec',
+    bgEnd: '#e3e6d8',
+    ink: '#1b2217',
+    muted: '#5c6655',
+    rule: 'rgba(27, 34, 23, 0.12)',
+    cardBg: '#fafbf7',
+    cardBorder: 'rgba(27, 34, 23, 0.10)',
+    thumbBg: '#e7eadc',
+    tagBg: 'rgba(77, 124, 15, 0.10)',
+    tagFg: '#3f6212',
+    accent: '#4d7c0f',
+    rank1: { bg: '#4d7c0f', fg: '#ffffff' },
+    rank2: { bg: '#be123c', fg: '#ffffff' },
+    rank3: { bg: '#1d4ed8', fg: '#ffffff' },
+    rankOther: { bg: 'rgba(27, 34, 23, 0.07)', fg: '#333d2d' },
+  },
+  {
+    name: '靛蓝夜航',
+    bgStart: '#0f172a',
+    bgEnd: '#172554',
+    ink: '#f1f5f9',
+    muted: '#94a3b8',
+    rule: 'rgba(241, 245, 249, 0.12)',
+    cardBg: '#162038',
+    cardBorder: 'rgba(148, 163, 184, 0.14)',
+    thumbBg: '#0c1324',
+    tagBg: 'rgba(56, 189, 248, 0.14)',
+    tagFg: '#7dd3fc',
+    accent: '#38bdf8',
+    rank1: { bg: '#38bdf8', fg: '#082f49' },
+    rank2: { bg: '#a78bfa', fg: '#1e1b4b' },
+    rank3: { bg: '#34d399', fg: '#022c22' },
+    rankOther: { bg: 'rgba(241, 245, 249, 0.08)', fg: '#cbd5e1' },
+  },
+  {
+    name: '桃灰纸感',
+    bgStart: '#f7efec',
+    bgEnd: '#eadfd9',
+    ink: '#241918',
+    muted: '#735f5c',
+    rule: 'rgba(36, 25, 24, 0.12)',
+    cardBg: '#fdf9f7',
+    cardBorder: 'rgba(36, 25, 24, 0.10)',
+    thumbBg: '#efe4de',
+    tagBg: 'rgba(190, 24, 93, 0.09)',
+    tagFg: '#9d174d',
+    accent: '#be185d',
+    rank1: { bg: '#be185d', fg: '#ffffff' },
+    rank2: { bg: '#4338ca', fg: '#ffffff' },
+    rank3: { bg: '#047857', fg: '#ffffff' },
+    rankOther: { bg: 'rgba(36, 25, 24, 0.07)', fg: '#3d2c2a' },
+  },
+];
+
+function pickTheme(seedStr) {
+  if (process.env.THEME_NAME) {
+    const found = THEMES.find((t) => t.name === process.env.THEME_NAME);
+    if (found) return found;
+  }
+  let hash = 2166136261;
+  const input = `${seedStr}#${process.env.GITHUB_RUN_ID || ''}`;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return THEMES[(hash >>> 0) % THEMES.length];
+}
+
+/* ==================== 中国时间与日期格式化 ==================== */
+function getChinaDateInfo(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('zh-CN', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+
+  const map = Object.fromEntries(parts.filter((p) => p.type !== 'literal').map((p) => [p.type, p.value]));
+  const dateText = `${map.year}年${map.month}月${map.day}日`;
+  const weekdayText = map.weekday?.startsWith('周') ? map.weekday : `周${map.weekday || ''}`;
+  const seedKey = `${map.year}-${map.month}-${map.day}`;
+  return {
+    fullLabel: `${dateText} · ${weekdayText}`,
+    seedKey,
+  };
+}
+
+/* ==================== 工具函数 ==================== */
+const escapeXml = (s) =>
+  String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
 
 const pickFileId = (st) =>
-  (st.is_animated || st.is_video)
-    ? (st.thumbnail?.file_id || st.thumb?.file_id || null)
-    : (st.file_id || null);
+  st.is_animated || st.is_video
+    ? st.thumbnail?.file_id || st.thumb?.file_id || null
+    : st.file_id || null;
 
 function cleanTitle(title) {
   if (!title) return '';
@@ -62,9 +219,32 @@ function cleanTitle(title) {
   return s;
 }
 
+async function fetchWithTimeout(url, init = {}, timeoutMs = 12000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function runPool(items, concurrency, worker) {
+  const results = new Array(items.length);
+  let idx = 0;
+  async function next() {
+    while (idx < items.length) {
+      const current = idx++;
+      results[current] = await worker(items[current], current);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, next));
+  return results;
+}
+
 /* ==================== 数据获取 ==================== */
 async function fetchHotSets() {
-  const res = await fetch(`${API_BASE}/hot/sets?limit=50&offset=0`, {
+  const res = await fetchWithTimeout(`${API_BASE}/hot/sets?limit=50&offset=0`, {
     headers: { 'x-admin-token': ADMIN_TOKEN },
   });
   if (!res.ok) throw new Error(`热榜接口返回 ${res.status}`);
@@ -73,13 +253,13 @@ async function fetchHotSets() {
 }
 
 async function downloadAsPngDataUrl(url) {
-  const res = await fetch(url);
+  const res = await fetchWithTimeout(url);
   if (!res.ok) return null;
   const buf = Buffer.from(await res.arrayBuffer());
   try {
     const png = await sharp(buf)
-      .resize(THUMB * 2, THUMB * 2, { fit: 'inside', withoutEnlargement: true })
-      .png({ compressionLevel: 9 })
+      .resize(THUMB * 2, THUMB * 2, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } })
+      .png({ compressionLevel: 8 })
       .toBuffer();
     return `data:image/png;base64,${png.toString('base64')}`;
   } catch (e) {
@@ -89,7 +269,7 @@ async function downloadAsPngDataUrl(url) {
 }
 
 async function getSetData(setName, count) {
-  const r = await fetch(
+  const r = await fetchWithTimeout(
     `https://api.telegram.org/bot${TG_BOT_TOKEN}/getStickerSet?name=${encodeURIComponent(setName)}`
   );
   const meta = await r.json();
@@ -99,112 +279,176 @@ async function getSetData(setName, count) {
   }
   const rawTitle = meta.result.title || '';
   const title = cleanTitle(rawTitle) || cleanTitle(setName) || setName;
-  console.log(`[${setName}] 标题 → "${title}"（原始: "${rawTitle}"）`);
 
   const stickers = (meta.result.stickers || []).slice(0, count);
-  const imgs = [];
-  for (const st of stickers) {
+  const imgs = await runPool(stickers, CONCURRENCY, async (st) => {
     const fileId = pickFileId(st);
-    if (!fileId) { imgs.push(null); continue; }
+    if (!fileId) return null;
     try {
-      const fr = await fetch(
+      const fr = await fetchWithTimeout(
         `https://api.telegram.org/bot${TG_BOT_TOKEN}/getFile?file_id=${encodeURIComponent(fileId)}`
       );
       const fj = await fr.json();
-      if (!fj?.ok) { imgs.push(null); continue; }
-      const dataUrl = await downloadAsPngDataUrl(
+      if (!fj?.ok || !fj.result?.file_path) return null;
+      return await downloadAsPngDataUrl(
         `https://api.telegram.org/file/bot${TG_BOT_TOKEN}/${fj.result.file_path}`
       );
-      imgs.push(dataUrl);
     } catch (e) {
       console.warn(`[${setName}] 下载异常: ${e.message}`);
-      imgs.push(null);
+      return null;
     }
-  }
+  });
+
   return { title, imgs: imgs.filter(Boolean) };
 }
 
 /* ==================== 渲染 ==================== */
-function rankColor(rank) {
-  if (rank === 1) return { bg: '#fbbf24', fg: '#0b1220' };
-  if (rank === 2) return { bg: '#cbd5e1', fg: '#0b1220' };
-  if (rank === 3) return { bg: '#fb923c', fg: '#0b1220' };
-  return { bg: '#1e293b', fg: '#94a3b8' };
+function rankStyle(rank, theme) {
+  if (rank === 1) return theme.rank1;
+  if (rank === 2) return theme.rank2;
+  if (rank === 3) return theme.rank3;
+  return theme.rankOther;
 }
 
-function renderCard(cardX, cardY, rank, title, total, imgs) {
-  const c = rankColor(rank);
+function renderCard(cardX, cardY, rank, title, total, imgs, theme) {
+  const rs = rankStyle(rank, theme);
   const p = [];
 
-  // 卡片背景
+  // 卡片底板
   p.push(
     `<rect x="${cardX}" y="${cardY}" width="${CARD_W}" height="${CARD_H}" ` +
-    `rx="${CARD_RADIUS}" fill="#131d2f" stroke="rgba(148,163,184,0.12)" stroke-width="1"/>`
+      `rx="${CARD_RADIUS}" fill="${theme.cardBg}" stroke="${theme.cardBorder}" stroke-width="1.2"/>`
   );
 
-  // 排名徽章
-  const cx = cardX + CARD_PAD + 18;
-  const cy = cardY + CARD_PAD + 18;
-  p.push(`<circle cx="${cx}" cy="${cy}" r="18" fill="${c.bg}"/>`);
-  p.push(`<text x="${cx}" y="${cy + 6}" font-size="18" font-weight="700" fill="${c.fg}" text-anchor="middle">${rank}</text>`);
+  // 头部行：名次徽章 + 标题 + 张数标签
+  const headY = cardY + CARD_PAD_Y;
+  const badgeW = 34;
+  const badgeH = 26;
+  const badgeY = headY + Math.floor((CARD_HEAD_H - badgeH) / 2);
+  const rankText = String(rank).padStart(2, '0');
 
-  // 标题 + 张数
-  const titleX = cardX + CARD_PAD + 46;
-  const titleY = cardY + CARD_PAD + 22;
-  const displayTitle = title.length > 13 ? title.slice(0, 12) + '…' : title;
-  p.push(`<text x="${titleX}" y="${titleY}" font-size="15" font-weight="700" fill="#e2e8f0">${escapeXml(displayTitle)}</text>`);
-  p.push(`<text x="${titleX}" y="${titleY + 18}" font-size="11" fill="#94a3b8">共 ${total} 张</text>`);
+  p.push(
+    `<rect x="${cardX + CARD_PAD_X}" y="${badgeY}" width="${badgeW}" height="${badgeH}" ` +
+      `rx="7" fill="${rs.bg}"/>`
+  );
+  p.push(
+    `<text x="${cardX + CARD_PAD_X + badgeW / 2}" y="${badgeY + 18}" ` +
+      `font-size="13" font-weight="700" fill="${rs.fg}" text-anchor="middle">${rankText}</text>`
+  );
 
-  // 缩略图（水平居中）
-  const thumbsW = PER_SET * THUMB + (PER_SET - 1) * THUMB_GAP;
-  const thumbX0 = cardX + Math.floor((CARD_W - thumbsW) / 2);
-  const thumbY = cardY + THUMB_Y_OFFSET;
-  for (let i = 0; i < imgs.length; i++) {
-    const tx = thumbX0 + i * (THUMB + THUMB_GAP);
-    p.push(`<rect x="${tx}" y="${thumbY}" width="${THUMB}" height="${THUMB}" rx="${THUMB_RADIUS}" fill="#0b1220"/>`);
-    p.push(`<image x="${tx}" y="${thumbY}" width="${THUMB}" height="${THUMB}" preserveAspectRatio="xMidYMid meet" href="${imgs[i]}" xlink:href="${imgs[i]}"/>`);
+  const countLabel = total > 0 ? `${total}张` : '';
+  const countW = countLabel ? countLabel.length * 10 + 14 : 0;
+  const titleStartX = cardX + CARD_PAD_X + badgeW + 10;
+  const titleMaxW = CARD_W - CARD_PAD_X * 2 - badgeW - 10 - (countW ? countW + 8 : 0);
+  const maxChars = Math.max(4, Math.floor(titleMaxW / 15));
+  const displayTitle = title.length > maxChars ? `${title.slice(0, maxChars - 1)}…` : title;
+
+  p.push(
+    `<text x="${titleStartX}" y="${headY + 21}" ` +
+      `font-size="15" font-weight="700" fill="${theme.ink}">${escapeXml(displayTitle)}</text>`
+  );
+
+  if (countLabel) {
+    const pillX = cardX + CARD_W - CARD_PAD_X - countW;
+    p.push(
+      `<rect x="${pillX}" y="${badgeY + 2}" width="${countW}" height="${badgeH - 4}" ` +
+        `rx="6" fill="${theme.tagBg}"/>`
+    );
+    p.push(
+      `<text x="${pillX + countW / 2}" y="${badgeY + 17}" ` +
+        `font-size="11" font-weight="600" fill="${theme.tagFg}" text-anchor="middle">${escapeXml(countLabel)}</text>`
+    );
   }
-  if (imgs.length === 0) {
-    p.push(`<text x="${cardX + CARD_W / 2}" y="${thumbY + THUMB / 2 + 4}" font-size="13" fill="#475569" text-anchor="middle">暂无预览</text>`);
+
+  // 缩略图行（在剩余高度内垂直居中、水平居中）
+  const thumbsTotalW = PER_SET * THUMB + (PER_SET - 1) * THUMB_GAP;
+  const thumbX0 = cardX + Math.floor((CARD_W - thumbsTotalW) / 2);
+  const thumbAreaTop = headY + CARD_HEAD_H + HEAD_THUMB_GAP;
+  const thumbY = thumbAreaTop + Math.floor((AVAIL_THUMB_H - THUMB) / 2);
+
+  for (let i = 0; i < PER_SET; i++) {
+    const tx = thumbX0 + i * (THUMB + THUMB_GAP);
+    const clipId = `clip-${rank}-${i}`;
+    p.push(
+      `<defs><clipPath id="${clipId}">` +
+        `<rect x="${tx}" y="${thumbY}" width="${THUMB}" height="${THUMB}" rx="${THUMB_RADIUS}"/>` +
+        `</clipPath></defs>`
+    );
+    p.push(
+      `<rect x="${tx}" y="${thumbY}" width="${THUMB}" height="${THUMB}" ` +
+        `rx="${THUMB_RADIUS}" fill="${theme.thumbBg}"/>`
+    );
+    if (imgs[i]) {
+      p.push(
+        `<image x="${tx}" y="${thumbY}" width="${THUMB}" height="${THUMB}" ` +
+          `clip-path="url(#${clipId})" preserveAspectRatio="xMidYMid meet" ` +
+          `href="${imgs[i]}" xlink:href="${imgs[i]}"/>`
+      );
+    } else {
+      p.push(
+        `<text x="${tx + THUMB / 2}" y="${thumbY + THUMB / 2 + 4}" ` +
+          `font-size="11" fill="${theme.muted}" text-anchor="middle">无</text>`
+      );
+    }
   }
 
   return p.join('\n');
 }
 
 async function main() {
+  const chinaDate = getChinaDateInfo(new Date());
+  const theme = pickTheme(chinaDate.seedKey);
+
   const sets = await fetchHotSets();
   const top = sets.slice(0, MAX_SETS);
 
-  const rows = [];
-  for (let i = 0; i < top.length; i++) {
-    const s = top[i];
+  const rows = await runPool(top, 4, async (s, i) => {
     const data = await getSetData(s.set_name, PER_SET);
-    rows.push({
+    console.log(`[${i + 1}/${top.length}] ${s.set_name} → "${data.title}" (${data.imgs.length}张预览)`);
+    return {
       rank: i + 1,
       title: data.title,
       total: Number(s.total_count) || 0,
       imgs: data.imgs,
-    });
-  }
-
-  const today = new Date().toISOString().slice(0, 10);
+    };
+  });
 
   const p = [];
   p.push(
     `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ` +
-    `width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" ` +
-    `font-family="${FONT_FAMILY}">`
+      `width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" ` +
+      `font-family="${FONT_FAMILY}">`
   );
-  p.push(`<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">` +
-    `<stop offset="0%" stop-color="#0b1220"/><stop offset="100%" stop-color="#111a2b"/>` +
-    `</linearGradient></defs>`);
+  p.push(
+    `<defs><linearGradient id="bg" x1="0" y1="0" x2="0.8" y2="1">` +
+      `<stop offset="0%" stop-color="${theme.bgStart}"/>` +
+      `<stop offset="100%" stop-color="${theme.bgEnd}"/>` +
+      `</linearGradient></defs>`
+  );
   p.push(`<rect width="${WIDTH}" height="${HEIGHT}" fill="url(#bg)"/>`);
 
-  // 标题栏
-  p.push(`<text x="${PAD}" y="${PAD + 36}" font-size="32" font-weight="700" fill="#fff">Sticker Hot Ranking</text>`);
-  p.push(`<text x="${PAD + 400}" y="${PAD + 36}" font-size="16" fill="#94a3b8">贴纸热榜 · Top ${rows.length}</text>`);
-  p.push(`<text x="${WIDTH - PAD}" y="${PAD + 36}" font-size="14" fill="#64748b" text-anchor="end">${today}</text>`);
-  p.push(`<line x1="${PAD}" y1="${PAD + HEADER_H}" x2="${WIDTH - PAD}" y2="${PAD + HEADER_H}" stroke="rgba(148,163,184,0.18)" stroke-width="1"/>`);
+  // 顶部栏：左侧色块 + 主标题 + 副标；右侧中国日期
+  const barY = PAD + 14;
+  p.push(`<rect x="${PAD}" y="${barY}" width="6" height="32" rx="3" fill="${theme.accent}"/>`);
+  p.push(
+    `<text x="${PAD + 16}" y="${barY + 25}" font-size="30" font-weight="800" fill="${theme.ink}">` +
+      `热门贴纸榜` +
+      `</text>`
+  );
+  p.push(
+    `<text x="${PAD + 176}" y="${barY + 24}" font-size="15" font-weight="500" fill="${theme.muted}">` +
+      `前 ${rows.length} 套 · ${theme.name}` +
+      `</text>`
+  );
+  p.push(
+    `<text x="${WIDTH - PAD}" y="${barY + 24}" font-size="16" font-weight="600" fill="${theme.ink}" text-anchor="end">` +
+      `${escapeXml(chinaDate.fullLabel)}` +
+      `</text>`
+  );
+  p.push(
+    `<line x1="${PAD}" y1="${PAD + HEADER_H}" x2="${WIDTH - PAD}" y2="${PAD + HEADER_H}" ` +
+      `stroke="${theme.rule}" stroke-width="1.5"/>`
+  );
 
   // 卡片网格
   for (let i = 0; i < rows.length; i++) {
@@ -213,7 +457,7 @@ async function main() {
     const cardX = PAD + col * (CARD_W + COL_GAP);
     const cardY = PAD + HEADER_H + HEADER_GAP + row * (CARD_H + ROW_GAP);
     const r = rows[i];
-    p.push(renderCard(cardX, cardY, r.rank, r.title, r.total, r.imgs));
+    p.push(renderCard(cardX, cardY, r.rank, r.title, r.total, r.imgs, theme));
   }
 
   p.push('</svg>');
@@ -221,7 +465,7 @@ async function main() {
   const svg = p.join('\n');
   const resvg = new Resvg(svg, {
     fitTo: { mode: 'width', value: WIDTH },
-    background: '#0b1220',
+    background: theme.bgStart,
     font: {
       loadSystemFonts: true,
       fontFiles: process.env.FONT_PATH ? [process.env.FONT_PATH] : [],
@@ -239,9 +483,12 @@ async function main() {
   await fs.writeFile(path.join(outDir, 'hot.jpg'), jpegBuf);
 
   console.log(
-    `✅ 已生成 public/hot.jpg | ${WIDTH}x${HEIGHT} (3:4) | ${(jpegBuf.length / 1024).toFixed(1)} KB | ` +
-    `卡片 ${CARD_W}x${CARD_H} | 缩略图 ${THUMB}px`
+    `✅ 已生成 public/hot.jpg | 主题: ${theme.name} | 日期: ${chinaDate.fullLabel} | ` +
+      `${WIDTH}x${HEIGHT} | ${(jpegBuf.length / 1024).toFixed(1)} KB`
   );
 }
 
-main().catch((e) => { console.error(e); process.exit(1); });
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
