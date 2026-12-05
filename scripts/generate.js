@@ -6,6 +6,7 @@ import sharp from 'sharp';
 const API_BASE = process.env.HOT_API_BASE;
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 const TG_BOT_TOKEN = process.env.TG_BOT_TOKEN;
+const TG_CHANNEL_USERNAME = process.env.TG_CHANNEL_USERNAME;
 const MAX_SETS = 10;
 const PER_SET = 5;
 const JPEG_QUALITY = 84;
@@ -14,20 +15,20 @@ const CONCURRENCY = 6;
 /* ==================== 布局（3:4 竖屏 1080x1440） ==================== */
 const WIDTH = 1080;
 const HEIGHT = 1440;
-const PAD = 28;                 // 画布外边距
-const HEADER_H = 68;            // 顶部栏高度
-const HEADER_GAP = 16;          // 顶部栏与网格间距
-const COL_GAP = 16;             // 卡片横向间距
-const ROW_GAP = 14;             // 卡片纵向间距
-const COLS = 2;                 // 每行 2 列
-const ROWS = 5;                 // 共 5 行（10 个贴纸包）
-const CARD_PAD_X = 16;          // 卡片左右内边距
-const CARD_PAD_Y = 13;          // 卡片上下内边距
-const CARD_HEAD_H = 30;         // 卡片头部单行高度
-const HEAD_THUMB_GAP = 10;      // 卡片头部与缩略图间距
-const THUMB_GAP = 7;            // 缩略图间距
-const CARD_RADIUS = 14;         // 卡片圆角
-const THUMB_RADIUS = 10;        // 缩略图圆角
+const PAD = 28;
+const HEADER_H = 68;
+const HEADER_GAP = 16;
+const COL_GAP = 16;
+const ROW_GAP = 14;
+const COLS = 2;
+const ROWS = 5;
+const CARD_PAD_X = 16;
+const CARD_PAD_Y = 13;
+const CARD_HEAD_H = 30;
+const HEAD_THUMB_GAP = 10;
+const THUMB_GAP = 7;
+const CARD_RADIUS = 14;
+const THUMB_RADIUS = 10;
 
 const CARD_W = Math.floor((WIDTH - PAD * 2 - COL_GAP * (COLS - 1)) / COLS);
 const CARD_H = Math.floor((HEIGHT - PAD * 2 - HEADER_H - HEADER_GAP - ROW_GAP * (ROWS - 1)) / ROWS);
@@ -171,9 +172,6 @@ function getChinaDateInfo(date = new Date()) {
     month: 'numeric',
     day: 'numeric',
     weekday: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
   }).formatToParts(date);
 
   const map = Object.fromEntries(parts.filter((p) => p.type !== 'literal').map((p) => [p.type, p.value]));
@@ -194,6 +192,13 @@ const escapeXml = (s) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;');
+
+const escapeHtml = (s) =>
+  String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
 
 const pickFileId = (st) =>
   st.is_animated || st.is_video
@@ -217,6 +222,17 @@ function cleanTitle(title) {
   );
   s = s.replace(/\s+/g, ' ').trim();
   return s;
+}
+
+function normalizeChatId(raw) {
+  if (!raw) return '';
+  const trimmed = String(raw).trim();
+  if (/^-?\d+$/.test(trimmed) || trimmed.startsWith('@')) return trimmed;
+  return `@${trimmed}`;
+}
+
+function buildStickerUrl(setName) {
+  return `https://t.me/addstickers/${encodeURIComponent(setName)}`;
 }
 
 async function fetchWithTimeout(url, init = {}, timeoutMs = 12000) {
@@ -314,13 +330,11 @@ function renderCard(cardX, cardY, rank, title, total, imgs, theme) {
   const rs = rankStyle(rank, theme);
   const p = [];
 
-  // 卡片底板
   p.push(
     `<rect x="${cardX}" y="${cardY}" width="${CARD_W}" height="${CARD_H}" ` +
       `rx="${CARD_RADIUS}" fill="${theme.cardBg}" stroke="${theme.cardBorder}" stroke-width="1.2"/>`
   );
 
-  // 头部行：名次徽章 + 标题 + 张数标签
   const headY = cardY + CARD_PAD_Y;
   const badgeW = 34;
   const badgeH = 26;
@@ -360,7 +374,6 @@ function renderCard(cardX, cardY, rank, title, total, imgs, theme) {
     );
   }
 
-  // 缩略图行（在剩余高度内垂直居中、水平居中）
   const thumbsTotalW = PER_SET * THUMB + (PER_SET - 1) * THUMB_GAP;
   const thumbX0 = cardX + Math.floor((CARD_W - thumbsTotalW) / 2);
   const thumbAreaTop = headY + CARD_HEAD_H + HEAD_THUMB_GAP;
@@ -395,6 +408,75 @@ function renderCard(cardX, cardY, rank, title, total, imgs, theme) {
   return p.join('\n');
 }
 
+/* ==================== Telegram 频道推送 ==================== */
+function buildChannelText(rows, chinaDate, themeName) {
+  const lines = [
+    `<b>热门贴纸榜 · ${escapeHtml(chinaDate.fullLabel)}</b>`,
+    `本期共收录 Top ${rows.length} 套热门贴纸，点击下方名称即可直达添加：`,
+    '',
+  ];
+
+  for (const r of rows) {
+    const num = String(r.rank).padStart(2, '0');
+    const url = buildStickerUrl(r.setName);
+    const label = escapeHtml(r.title || r.setName);
+    const countPart = r.total > 0 ? `（${r.total}张）` : '';
+    lines.push(`${num}. <a href="${escapeHtml(url)}">${label}</a>${countPart}`);
+  }
+
+  lines.push('');
+  lines.push(`榜单由自动化脚本定时更新 · 今日视觉风格：${escapeHtml(themeName)}`);
+  return lines.join('\n');
+}
+
+async function publishToChannel(jpegBuf, rows, chinaDate, themeName) {
+  if (!TG_BOT_TOKEN || !TG_CHANNEL_USERNAME) {
+    console.log('ℹ️ 未配置 TG_BOT_TOKEN 或 TG_CHANNEL_USERNAME，跳过频道推送');
+    return;
+  }
+
+  const chatId = normalizeChatId(TG_CHANNEL_USERNAME);
+
+  // 1. 先单独发送 hot 图片
+  const form = new FormData();
+  form.append('chat_id', chatId);
+  form.append('photo', new Blob([jpegBuf], { type: 'image/jpeg' }), 'hot.jpg');
+
+  const photoRes = await fetchWithTimeout(
+    `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendPhoto`,
+    { method: 'POST', body: form },
+    20000
+  );
+  const photoJson = await photoRes.json();
+  if (!photoRes.ok || !photoJson?.ok) {
+    throw new Error(`发送图片失败: ${JSON.stringify(photoJson)}`);
+  }
+  console.log(`✅ 已发送榜单图片至频道 ${chatId}`);
+
+  // 2. 再发送带说明与贴纸超链接的文本消息
+  const text = buildChannelText(rows, chinaDate, themeName);
+  const msgRes = await fetchWithTimeout(
+    `https://api.telegram.org/bot${TG_BOT_TOKEN}/sendMessage`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text,
+        parse_mode: 'HTML',
+        disable_web_page_preview: true,
+      }),
+    },
+    15000
+  );
+  const msgJson = await msgRes.json();
+  if (!msgRes.ok || !msgJson?.ok) {
+    throw new Error(`发送文本消息失败: ${JSON.stringify(msgJson)}`);
+  }
+  console.log(`✅ 已发送榜单链接说明消息至频道 ${chatId}`);
+}
+
+/* ==================== 主流程 ==================== */
 async function main() {
   const chinaDate = getChinaDateInfo(new Date());
   const theme = pickTheme(chinaDate.seedKey);
@@ -407,6 +489,7 @@ async function main() {
     console.log(`[${i + 1}/${top.length}] ${s.set_name} → "${data.title}" (${data.imgs.length}张预览)`);
     return {
       rank: i + 1,
+      setName: s.set_name,
       title: data.title,
       total: Number(s.total_count) || 0,
       imgs: data.imgs,
@@ -427,7 +510,6 @@ async function main() {
   );
   p.push(`<rect width="${WIDTH}" height="${HEIGHT}" fill="url(#bg)"/>`);
 
-  // 顶部栏：左侧色块 + 主标题 + 副标；右侧中国日期
   const barY = PAD + 14;
   p.push(`<rect x="${PAD}" y="${barY}" width="6" height="32" rx="3" fill="${theme.accent}"/>`);
   p.push(
@@ -450,7 +532,6 @@ async function main() {
       `stroke="${theme.rule}" stroke-width="1.5"/>`
   );
 
-  // 卡片网格
   for (let i = 0; i < rows.length; i++) {
     const col = i % COLS;
     const row = Math.floor(i / COLS);
@@ -486,6 +567,8 @@ async function main() {
     `✅ 已生成 public/hot.jpg | 主题: ${theme.name} | 日期: ${chinaDate.fullLabel} | ` +
       `${WIDTH}x${HEIGHT} | ${(jpegBuf.length / 1024).toFixed(1)} KB`
   );
+
+  await publishToChannel(jpegBuf, rows, chinaDate, theme.name);
 }
 
 main().catch((e) => {
