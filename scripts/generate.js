@@ -10,8 +10,10 @@ const TG_CHANNEL_USERNAME = process.env.TG_CHANNEL_USERNAME;
 
 // 内联按钮链接配置（可在 GitHub Actions env / variables 中配置）
 const FULL_RANK_URL = 'https://t.me/MiS_StickerBot?start=hot';
-// 支持 {festival}（URL编码后）与 {raw_festival} 占位符
-const FESTIVAL_SEARCH_URL_TEMPLATE = 'https://t.me/MiS_StickerBot?start=s_{festival}';
+// Telegram 的 ?start= 只允许 A-Za-z0-9_-，中文必须先 base64url 编码。
+// 占位符：{festival_payload}=完整 b64_xxx；{festival_b64}=不带前缀的裸编码；
+//         {festival}=encodeURIComponent 结果；{raw_festival}=原文。
+const FESTIVAL_SEARCH_URL_TEMPLATE = 'https://t.me/MiS_StickerBot?start={festival_payload}';
 
 const DOODLE_DIR = path.resolve(process.env.DOODLE_DIR || 'templates/doodles');
 const MAX_SETS = 10;
@@ -448,10 +450,25 @@ function buildStickerUrl(setName) {
   return `https://t.me/addstickers/${encodeURIComponent(setName)}`;
 }
 
+// 与 TG.py 的 _search_deep_payload() 保持一致：b64_ + base64url(UTF-8)
+// 不用 Buffer 的 'base64url' 别名，兼容旧版 Node（GitHub Actions runner 也可能是 18）。
+function encodeStartKeyword(keyword) {
+  const b64 = Buffer.from(String(keyword || ''), 'utf8')
+    .toString('base64')
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+  return `b64_${b64}`;
+}
+
 function buildFestivalSearchUrl(festivalName) {
+  const name = String(festivalName || '');
+  const payload = encodeStartKeyword(name);
   return FESTIVAL_SEARCH_URL_TEMPLATE
-    .replace(/\{festival\}/g, encodeURIComponent(festivalName))
-    .replace(/\{raw_festival\}/g, festivalName);
+    .replace(/\{festival_payload\}/g, payload)
+    .replace(/\{festival_b64\}/g, payload.slice(4))
+    .replace(/\{festival\}/g, encodeURIComponent(name))
+    .replace(/\{raw_festival\}/g, name);
 }
 
 /* ==================== 带自动重试的 fetch（修复 ECONNRESET） ==================== */
