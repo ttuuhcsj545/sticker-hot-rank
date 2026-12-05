@@ -3,7 +3,7 @@ import path from 'node:path';
 import { Resvg } from '@resvg/resvg-js';
 import sharp from 'sharp';
 
-const API_BASE = process.env.HOT_API_BASE;
+const API_BASE = (process.env.HOT_API_BASE || '').replace(/\/+$/, '');
 const ADMIN_TOKEN = process.env.ADMIN_TOKEN;
 const TG_BOT_TOKEN = process.env.TG_BOT_TOKEN;
 const TG_CHANNEL_USERNAME = process.env.TG_CHANNEL_USERNAME;
@@ -47,68 +47,26 @@ const THUMB = Math.max(48, Math.min(AVAIL_THUMB_W, AVAIL_THUMB_H));
 const FONT_FAMILY = "'Noto Sans CJK SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif";
 
 /* ==================== 精准中国传统农历节日公历对照表（2025-2035） ==================== */
-// 格式: { year: [month, day] }
 const LUNAR_FESTIVAL_DATES = {
   spring_festival: {
-    // 正月初一（中国春节）
-    2025: [1, 29],
-    2026: [2, 17],
-    2027: [2, 6],
-    2028: [1, 26],
-    2029: [2, 13],
-    2030: [2, 3],
-    2031: [1, 23],
-    2032: [2, 11],
-    2033: [1, 31],
-    2034: [2, 19],
-    2035: [2, 8],
+    2025: [1, 29], 2026: [2, 17], 2027: [2, 6], 2028: [1, 26], 2029: [2, 13],
+    2030: [2, 3], 2031: [1, 23], 2032: [2, 11], 2033: [1, 31], 2034: [2, 19], 2035: [2, 8],
   },
   lantern_festival: {
-    // 正月十五（元宵节）
-    2025: [2, 12],
-    2026: [3, 3],
-    2027: [2, 20],
-    2028: [2, 9],
-    2029: [2, 27],
-    2030: [2, 17],
-    2031: [2, 6],
-    2032: [2, 25],
-    2033: [2, 14],
-    2034: [3, 5],
-    2035: [2, 22],
+    2025: [2, 12], 2026: [3, 3], 2027: [2, 20], 2028: [2, 9], 2029: [2, 27],
+    2030: [2, 17], 2031: [2, 6], 2032: [2, 25], 2033: [2, 14], 2034: [3, 5], 2035: [2, 22],
   },
   dragon_boat: {
-    // 五月初五（端午节）
-    2025: [5, 31],
-    2026: [6, 19],
-    2027: [6, 9],
-    2028: [5, 28],
-    2029: [6, 16],
-    2030: [6, 5],
-    2031: [6, 24],
-    2032: [6, 12],
-    2033: [6, 1],
-    2034: [6, 20],
-    2035: [6, 10],
+    2025: [5, 31], 2026: [6, 19], 2027: [6, 9], 2028: [5, 28], 2029: [6, 16],
+    2030: [6, 5], 2031: [6, 24], 2032: [6, 12], 2033: [6, 1], 2034: [6, 20], 2035: [6, 10],
   },
   mid_autumn: {
-    // 八月十五（中秋节）
-    2025: [10, 6],
-    2026: [9, 25],
-    2027: [9, 15],
-    2028: [10, 3],
-    2029: [9, 22],
-    2030: [9, 12],
-    2031: [10, 1],
-    2032: [9, 19],
-    2033: [9, 8],
-    2034: [9, 27],
-    2035: [9, 16],
+    2025: [10, 6], 2026: [9, 25], 2027: [9, 15], 2028: [10, 3], 2029: [9, 22],
+    2030: [9, 12], 2031: [10, 1], 2032: [9, 19], 2033: [9, 8], 2034: [9, 27], 2035: [9, 16],
   },
 };
 
 /* ==================== 节日与涂鸦模板映射 ==================== */
-// svgFile 对应 templates/doodles/ 下的文件名（无需写 .svg 后缀）
 const FESTIVALS = [
   { id: 'spring_festival', name: '春节', lunarKey: 'spring_festival', svgFile: 'spring-festival', fallbackTheme: '朱砂暖金' },
   { id: 'lantern_festival', name: '元宵节', lunarKey: 'lantern_festival', svgFile: 'lantern-festival', fallbackTheme: '朱砂暖金' },
@@ -122,121 +80,66 @@ const FESTIVALS = [
   { id: 'national_day', name: '国庆节', month: 10, day: 1, svgFile: 'national-day', fallbackTheme: '朱砂暖金' },
   { id: 'halloween', name: '万圣夜', month: 10, day: 31, svgFile: 'halloween', fallbackTheme: '暮色栗棕' },
   { id: 'christmas', name: '圣诞节', month: 12, day: 25, svgFile: 'christmas', fallbackTheme: '暮色栗棕' },
-  { id: 'christmas', name: '测试节日', month: 12, day: 6, svgFile: 'christmas', fallbackTheme: '暮色栗棕' },
 ];
 
-// 无节日时的日常涂鸦文件名列表（会自动轮换，目录里放几个就轮换几个）
+// 可选：仅在显式设置 INJECT_TEST_FESTIVAL=1 时注入测试节日（避免误触发）
+// 用法：env INJECT_TEST_FESTIVAL=1 INJECT_TEST_FESTIVAL_MONTH=12 INJECT_TEST_FESTIVAL_DAY=6
+if (process.env.INJECT_TEST_FESTIVAL === '1') {
+  FESTIVALS.push({
+    id: 'test_festival',
+    name: '测试节日',
+    month: Number(process.env.INJECT_TEST_FESTIVAL_MONTH) || 12,
+    day: Number(process.env.INJECT_TEST_FESTIVAL_DAY) || 6,
+    svgFile: 'christmas',
+    fallbackTheme: '暮色栗棕',
+  });
+}
+
 const DAILY_DOODLE_FILES = ['daily-1', 'daily-2', 'daily-3', 'daily-4'];
 
-/* ==================== 内置兜底主题库（当未提供 SVG 或未提取出彩色时使用） ==================== */
+/* ==================== 内置兜底主题库 ==================== */
 const FALLBACK_THEMES = [
   {
-    name: '宣纸暖岩',
-    bgStart: '#f5f1e8',
-    bgEnd: '#ebe4d5',
-    ink: '#1c1917',
-    muted: '#6b635b',
-    rule: 'rgba(28, 25, 23, 0.12)',
-    cardBg: '#fcfaf5',
-    cardBorder: 'rgba(28, 25, 23, 0.11)',
-    thumbBg: '#efe9dc',
-    tagBg: 'rgba(28, 25, 23, 0.06)',
-    tagFg: '#575049',
-    accent: '#b45309',
-    rank1: { bg: '#b45309', fg: '#fffbeb' },
-    rank2: { bg: '#44403c', fg: '#fafaf9' },
-    rank3: { bg: '#0f766e', fg: '#f0fdfa' },
-    rankOther: { bg: 'rgba(28, 25, 23, 0.08)', fg: '#44403c' },
+    name: '宣纸暖岩', bgStart: '#f5f1e8', bgEnd: '#ebe4d5', ink: '#1c1917', muted: '#6b635b',
+    rule: 'rgba(28, 25, 23, 0.12)', cardBg: '#fcfaf5', cardBorder: 'rgba(28, 25, 23, 0.11)',
+    thumbBg: '#efe9dc', tagBg: 'rgba(28, 25, 23, 0.06)', tagFg: '#575049', accent: '#b45309',
+    rank1: { bg: '#b45309', fg: '#fffbeb' }, rank2: { bg: '#44403c', fg: '#fafaf9' },
+    rank3: { bg: '#0f766e', fg: '#f0fdfa' }, rankOther: { bg: 'rgba(28, 25, 23, 0.08)', fg: '#44403c' },
   },
   {
-    name: '朱砂暖金',
-    bgStart: '#f8efe9',
-    bgEnd: '#eedcd2',
-    ink: '#291512',
-    muted: '#785650',
-    rule: 'rgba(185, 28, 28, 0.15)',
-    cardBg: '#fffaf7',
-    cardBorder: 'rgba(185, 28, 28, 0.12)',
-    thumbBg: '#f2e3da',
-    tagBg: 'rgba(185, 28, 28, 0.10)',
-    tagFg: '#991b1b',
-    accent: '#b91c1c',
-    rank1: { bg: '#b91c1c', fg: '#fffbeb' },
-    rank2: { bg: '#b45309', fg: '#ffffff' },
-    rank3: { bg: '#374151', fg: '#ffffff' },
-    rankOther: { bg: 'rgba(41, 21, 18, 0.07)', fg: '#4a2c27' },
+    name: '朱砂暖金', bgStart: '#f8efe9', bgEnd: '#eedcd2', ink: '#291512', muted: '#785650',
+    rule: 'rgba(185, 28, 28, 0.15)', cardBg: '#fffaf7', cardBorder: 'rgba(185, 28, 28, 0.12)',
+    thumbBg: '#f2e3da', tagBg: 'rgba(185, 28, 28, 0.10)', tagFg: '#991b1b', accent: '#b91c1c',
+    rank1: { bg: '#b91c1c', fg: '#fffbeb' }, rank2: { bg: '#b45309', fg: '#ffffff' },
+    rank3: { bg: '#374151', fg: '#ffffff' }, rankOther: { bg: 'rgba(41, 21, 18, 0.07)', fg: '#4a2c27' },
   },
   {
-    name: '青瓷薄雾',
-    bgStart: '#eef4f2',
-    bgEnd: '#dfeae6',
-    ink: '#132a28',
-    muted: '#526d69',
-    rule: 'rgba(19, 42, 40, 0.12)',
-    cardBg: '#f9fcfb',
-    cardBorder: 'rgba(19, 42, 40, 0.10)',
-    thumbBg: '#e4efeb',
-    tagBg: 'rgba(15, 118, 110, 0.09)',
-    tagFg: '#115e59',
-    accent: '#0f766e',
-    rank1: { bg: '#0f766e', fg: '#ffffff' },
-    rank2: { bg: '#2563eb', fg: '#ffffff' },
-    rank3: { bg: '#c2410c', fg: '#ffffff' },
-    rankOther: { bg: 'rgba(19, 42, 40, 0.07)', fg: '#294643' },
+    name: '青瓷薄雾', bgStart: '#eef4f2', bgEnd: '#dfeae6', ink: '#132a28', muted: '#526d69',
+    rule: 'rgba(19, 42, 40, 0.12)', cardBg: '#f9fcfb', cardBorder: 'rgba(19, 42, 40, 0.10)',
+    thumbBg: '#e4efeb', tagBg: 'rgba(15, 118, 110, 0.09)', tagFg: '#115e59', accent: '#0f766e',
+    rank1: { bg: '#0f766e', fg: '#ffffff' }, rank2: { bg: '#2563eb', fg: '#ffffff' },
+    rank3: { bg: '#c2410c', fg: '#ffffff' }, rankOther: { bg: 'rgba(19, 42, 40, 0.07)', fg: '#294643' },
   },
   {
-    name: '暮色栗棕',
-    bgStart: '#181412',
-    bgEnd: '#241c18',
-    ink: '#f5efe8',
-    muted: '#a89b8e',
-    rule: 'rgba(245, 239, 232, 0.12)',
-    cardBg: '#211a16',
-    cardBorder: 'rgba(245, 239, 232, 0.10)',
-    thumbBg: '#16110e',
-    tagBg: 'rgba(251, 191, 36, 0.12)',
-    tagFg: '#fcd34d',
-    accent: '#f59e0b',
-    rank1: { bg: '#f59e0b', fg: '#181412' },
-    rank2: { bg: '#e7e5e4', fg: '#181412' },
-    rank3: { bg: '#fb7185', fg: '#181412' },
-    rankOther: { bg: 'rgba(245, 239, 232, 0.08)', fg: '#d6cbc0' },
+    name: '暮色栗棕', bgStart: '#181412', bgEnd: '#241c18', ink: '#f5efe8', muted: '#a89b8e',
+    rule: 'rgba(245, 239, 232, 0.12)', cardBg: '#211a16', cardBorder: 'rgba(245, 239, 232, 0.10)',
+    thumbBg: '#16110e', tagBg: 'rgba(251, 191, 36, 0.12)', tagFg: '#fcd34d', accent: '#f59e0b',
+    rank1: { bg: '#f59e0b', fg: '#181412' }, rank2: { bg: '#e7e5e4', fg: '#181412' },
+    rank3: { bg: '#fb7185', fg: '#181412' }, rankOther: { bg: 'rgba(245, 239, 232, 0.08)', fg: '#d6cbc0' },
   },
   {
-    name: '苔绿陶土',
-    bgStart: '#f2f3ec',
-    bgEnd: '#e3e6d8',
-    ink: '#1b2217',
-    muted: '#5c6655',
-    rule: 'rgba(27, 34, 23, 0.12)',
-    cardBg: '#fafbf7',
-    cardBorder: 'rgba(27, 34, 23, 0.10)',
-    thumbBg: '#e7eadc',
-    tagBg: 'rgba(77, 124, 15, 0.10)',
-    tagFg: '#3f6212',
-    accent: '#4d7c0f',
-    rank1: { bg: '#4d7c0f', fg: '#ffffff' },
-    rank2: { bg: '#be123c', fg: '#ffffff' },
-    rank3: { bg: '#1d4ed8', fg: '#ffffff' },
-    rankOther: { bg: 'rgba(27, 34, 23, 0.07)', fg: '#333d2d' },
+    name: '苔绿陶土', bgStart: '#f2f3ec', bgEnd: '#e3e6d8', ink: '#1b2217', muted: '#5c6655',
+    rule: 'rgba(27, 34, 23, 0.12)', cardBg: '#fafbf7', cardBorder: 'rgba(27, 34, 23, 0.10)',
+    thumbBg: '#e7eadc', tagBg: 'rgba(77, 124, 15, 0.10)', tagFg: '#3f6212', accent: '#4d7c0f',
+    rank1: { bg: '#4d7c0f', fg: '#ffffff' }, rank2: { bg: '#be123c', fg: '#ffffff' },
+    rank3: { bg: '#1d4ed8', fg: '#ffffff' }, rankOther: { bg: 'rgba(27, 34, 23, 0.07)', fg: '#333d2d' },
   },
   {
-    name: '桃灰纸感',
-    bgStart: '#f7efec',
-    bgEnd: '#eadfd9',
-    ink: '#241918',
-    muted: '#735f5c',
-    rule: 'rgba(36, 25, 24, 0.12)',
-    cardBg: '#fdf9f7',
-    cardBorder: 'rgba(36, 25, 24, 0.10)',
-    thumbBg: '#efe4de',
-    tagBg: 'rgba(190, 24, 93, 0.09)',
-    tagFg: '#9d174d',
-    accent: '#be185d',
-    rank1: { bg: '#be185d', fg: '#ffffff' },
-    rank2: { bg: '#4338ca', fg: '#ffffff' },
-    rank3: { bg: '#047857', fg: '#ffffff' },
-    rankOther: { bg: 'rgba(36, 25, 24, 0.07)', fg: '#3d2c2a' },
+    name: '桃灰纸感', bgStart: '#f7efec', bgEnd: '#eadfd9', ink: '#241918', muted: '#735f5c',
+    rule: 'rgba(36, 25, 24, 0.12)', cardBg: '#fdf9f7', cardBorder: 'rgba(36, 25, 24, 0.10)',
+    thumbBg: '#efe4de', tagBg: 'rgba(190, 24, 93, 0.09)', tagFg: '#9d174d', accent: '#be185d',
+    rank1: { bg: '#be185d', fg: '#ffffff' }, rank2: { bg: '#4338ca', fg: '#ffffff' },
+    rank3: { bg: '#047857', fg: '#ffffff' }, rankOther: { bg: 'rgba(36, 25, 24, 0.07)', fg: '#3d2c2a' },
   },
 ];
 
@@ -244,25 +147,20 @@ const FALLBACK_THEMES = [
 function getChinaDateInfo(date = new Date()) {
   const parts = new Intl.DateTimeFormat('zh-CN', {
     timeZone: 'Asia/Shanghai',
-    year: 'numeric',
-    month: 'numeric',
-    day: 'numeric',
-    weekday: 'short',
+    year: 'numeric', month: 'numeric', day: 'numeric',
+    weekday: 'long', // 返回 "星期一"
   }).formatToParts(date);
 
   const map = Object.fromEntries(parts.filter((p) => p.type !== 'literal').map((p) => [p.type, p.value]));
   const year = Number(map.year);
   const month = Number(map.month);
   const day = Number(map.day);
-  const weekdayText = map.weekday?.startsWith('周') ? map.weekday : `周${map.weekday || ''}`;
+  const weekdayText = (map.weekday || '星期日').replace(/^星期/, '周');
   const dateText = `${year}年${month}月${day}日`;
   const seedKey = `${year}-${month}-${day}`;
 
   return {
-    year,
-    month,
-    day,
-    weekdayText,
+    year, month, day, weekdayText,
     fullLabel: `${dateText} · ${weekdayText}`,
     seedKey,
   };
@@ -291,11 +189,7 @@ function findUpcomingFestival(chinaDate, lookaheadDays = LOOKAHEAD_DAYS) {
     for (const fest of FESTIVALS) {
       const fd = getFestivalDateForYear(fest, ty);
       if (fd && fd.month === tm && fd.day === td) {
-        return {
-          ...fest,
-          daysUntil: offset, // 0 = 就是今天，1~6 = 还有几天
-          targetDateLabel: `${tm}月${td}日`,
-        };
+        return { ...fest, daysUntil: offset, targetDateLabel: `${tm}月${td}日` };
       }
     }
   }
@@ -312,11 +206,7 @@ function parseColorToRgb(raw) {
   if (hexMatch) {
     let h = hexMatch[1];
     if (h.length === 3) h = h.split('').map((c) => c + c).join('');
-    return {
-      r: parseInt(h.slice(0, 2), 16),
-      g: parseInt(h.slice(2, 4), 16),
-      b: parseInt(h.slice(4, 6), 16),
-    };
+    return { r: parseInt(h.slice(0, 2), 16), g: parseInt(h.slice(2, 4), 16), b: parseInt(h.slice(4, 6), 16) };
   }
 
   const rgbMatch = s.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/);
@@ -333,14 +223,10 @@ function parseColorToRgb(raw) {
 }
 
 function rgbToHsl({ r, g, b }) {
-  const rn = r / 255;
-  const gn = g / 255;
-  const bn = b / 255;
-  const max = Math.max(rn, gn, bn);
-  const min = Math.min(rn, gn, bn);
+  const rn = r / 255, gn = g / 255, bn = b / 255;
+  const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
   const l = (max + min) / 2;
   if (max === min) return { h: 0, s: 0, l };
-
   const d = max - min;
   const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
   let h = 0;
@@ -364,7 +250,6 @@ function hslToHex(h, s, l) {
   else if (hue < 240) [r, g, b] = [0, x, c];
   else if (hue < 300) [r, g, b] = [x, 0, c];
   else [r, g, b] = [c, 0, x];
-
   const toHex = (v) => Math.round((v + m) * 255).toString(16).padStart(2, '0');
   return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
 }
@@ -385,9 +270,7 @@ function extractDominantColors(svgContent) {
     const vividScore = hsl.s * (1 - Math.abs(hsl.l - 0.5));
     prev.count += 1;
     prev.score += 1 + vividScore * 2;
-    if (vividScore > prev.bestHsl.s * (1 - Math.abs(prev.bestHsl.l - 0.5))) {
-      prev.bestHsl = hsl;
-    }
+    if (vividScore > prev.bestHsl.s * (1 - Math.abs(prev.bestHsl.l - 0.5))) prev.bestHsl = hsl;
     buckets.set(bucketKey, prev);
   }
 
@@ -403,7 +286,6 @@ function buildThemeFromSvg(svgContent, defaultLabel) {
   const primary = palette[0];
   const secondary = palette[1] || { h: (primary.h + 150) % 360, s: 0.55, l: 0.45 };
 
-  // 支持在 SVG 注释里声明: <!-- theme: dark | name: 万圣特辑 -->
   const metaNameMatch = svgContent.match(/name\s*:\s*([^|\->\n]+)/i);
   const label = metaNameMatch ? metaNameMatch[1].trim() : defaultLabel;
   const preferDark =
@@ -466,7 +348,6 @@ function hashSeed(str) {
   return hash >>> 0;
 }
 
-// 拆解外部 SVG，分离底层氛围与顶层涂鸦覆盖层
 function splitSvgLayers(rawSvg) {
   const inner = rawSvg
     .replace(/<\?xml[\s\S]*?\?>/gi, '')
@@ -481,8 +362,6 @@ function splitSvgLayers(rawSvg) {
     const overlay = inner.replace(backdrop, '').trim();
     return { backdrop, overlay };
   }
-
-  // 若 AI 生成的 SVG 未分 layer-backdrop / layer-doodle-overlay，整体作为顶层涂鸦覆盖
   return { backdrop: '', overlay: inner };
 }
 
@@ -493,7 +372,6 @@ async function resolveDoodleAndTheme(chinaDate, festival) {
   if (festival) {
     candidateFile = festival.svgFile;
   } else {
-    // 优先扫描目录里实际存在的 daily-*.svg，若不存在则按列表轮换
     try {
       const files = await fs.readdir(DOODLE_DIR);
       const dailyFiles = files
@@ -519,18 +397,12 @@ async function resolveDoodleAndTheme(chinaDate, festival) {
   }
 
   const layers = svgRaw ? splitSvgLayers(svgRaw) : { backdrop: '', overlay: '' };
-  const autoTheme = svgRaw
-    ? buildThemeFromSvg(svgRaw, festival ? `${festival.name}限定` : '周榜特辑')
-    : null;
+  const autoTheme = svgRaw ? buildThemeFromSvg(svgRaw, festival ? `${festival.name}限定` : '周榜特辑') : null;
 
   let theme = autoTheme;
   if (!theme) {
-    if (festival?.fallbackTheme) {
-      theme = FALLBACK_THEMES.find((t) => t.name === festival.fallbackTheme);
-    }
-    if (!theme) {
-      theme = FALLBACK_THEMES[hashSeed(seed) % FALLBACK_THEMES.length];
-    }
+    if (festival?.fallbackTheme) theme = FALLBACK_THEMES.find((t) => t.name === festival.fallbackTheme);
+    if (!theme) theme = FALLBACK_THEMES[hashSeed(seed) % FALLBACK_THEMES.length];
   }
 
   return { theme, layers };
@@ -538,19 +410,11 @@ async function resolveDoodleAndTheme(chinaDate, festival) {
 
 /* ==================== 工具函数 ==================== */
 const escapeXml = (s) =>
-  String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&apos;');
+  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
 
 const escapeHtml = (s) =>
-  String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+  String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const pickFileId = (st) =>
   st.is_animated || st.is_video
@@ -568,10 +432,7 @@ function cleanTitle(title) {
   );
   s = s.replace(/@[A-Za-z0-9_]{2,}/g, ' ');
   s = s.replace(/::/g, ' ');
-  s = s.replace(
-    /[^\p{L}\p{N}\s,.\?!;:'"()\[\]{}\-_/\\|<>，。！？、；：""''（）《》【】—…·～&]/gu,
-    ' '
-  );
+  s = s.replace(/[^\p{L}\p{N}\s,.\?!;:'"()\[\]{}\-_/\\|<>，。！？、；：""''（）《》【】—…·～&]/gu, ' ');
   s = s.replace(/\s+/g, ' ').trim();
   return s;
 }
@@ -593,14 +454,48 @@ function buildFestivalSearchUrl(festivalName) {
     .replace(/\{raw_festival\}/g, festivalName);
 }
 
-async function fetchWithTimeout(url, init = {}, timeoutMs = 12000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-  try {
-    return await fetch(url, { ...init, signal: controller.signal });
-  } finally {
-    clearTimeout(timer);
+/* ==================== 带自动重试的 fetch（修复 ECONNRESET） ==================== */
+const RETRYABLE_NET_CODES = new Set([
+  'ECONNRESET', 'ETIMEDOUT', 'ECONNREFUSED', 'EAI_AGAIN', 'ENOTFOUND',
+  'UND_ERR_SOCKET', 'UND_ERR_CONNECT_TIMEOUT', 'UND_ERR_HEADERS_TIMEOUT', 'UND_ERR_BODY_TIMEOUT',
+]);
+
+async function fetchWithTimeout(url, init = {}, timeoutMs = 12000, maxRetries = 3) {
+  const method = (init.method || 'GET').toUpperCase();
+  const isIdempotent = method === 'GET' || method === 'HEAD';
+  let lastErr;
+
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      const res = await fetch(url, { ...init, signal: controller.signal });
+
+      // 对幂等请求的 5xx / 429 做退避重试
+      if (isIdempotent && (res.status >= 500 || res.status === 429) && attempt < maxRetries) {
+        const delay = Math.min(800 * 2 ** attempt, 6000);
+        console.warn(`[fetch] ${method} ${url} → HTTP ${res.status}，${delay}ms 后重试 (${attempt + 1}/${maxRetries})`);
+        await new Promise((r) => setTimeout(r, delay));
+        continue;
+      }
+      return res;
+    } catch (err) {
+      lastErr = err;
+      if (attempt >= maxRetries) break;
+
+      const code = err.cause?.code || err.code || err.name;
+      const isTimeout = err.name === 'AbortError';
+      const retryable = isIdempotent && (RETRYABLE_NET_CODES.has(code) || isTimeout);
+      if (!retryable) throw err;
+
+      const delay = Math.min(800 * 2 ** attempt, 6000);
+      console.warn(`[fetch] ${method} ${url} 失败 (${code})，${delay}ms 后重试 (${attempt + 1}/${maxRetries})`);
+      await new Promise((r) => setTimeout(r, delay));
+    } finally {
+      clearTimeout(timer);
+    }
   }
+  throw lastErr;
 }
 
 async function runPool(items, concurrency, worker) {
@@ -702,10 +597,7 @@ function renderCard(cardX, cardY, rank, title, total, imgs, theme) {
   const badgeY = headY + Math.floor((CARD_HEAD_H - badgeH) / 2);
   const rankText = String(rank).padStart(2, '0');
 
-  p.push(
-    `<rect x="${cardX + CARD_PAD_X}" y="${badgeY}" width="${badgeW}" height="${badgeH}" ` +
-      `rx="7" fill="${rs.bg}"/>`
-  );
+  p.push(`<rect x="${cardX + CARD_PAD_X}" y="${badgeY}" width="${badgeW}" height="${badgeH}" rx="7" fill="${rs.bg}"/>`);
   p.push(
     `<text x="${cardX + CARD_PAD_X + badgeW / 2}" y="${badgeY + 18}" ` +
       `font-size="13" font-weight="700" fill="${rs.fg}" text-anchor="middle">${rankText}</text>`
@@ -725,10 +617,7 @@ function renderCard(cardX, cardY, rank, title, total, imgs, theme) {
 
   if (countLabel) {
     const pillX = cardX + CARD_W - CARD_PAD_X - countW;
-    p.push(
-      `<rect x="${pillX}" y="${badgeY + 2}" width="${countW}" height="${badgeH - 4}" ` +
-        `rx="6" fill="${theme.tagBg}"/>`
-    );
+    p.push(`<rect x="${pillX}" y="${badgeY + 2}" width="${countW}" height="${badgeH - 4}" rx="6" fill="${theme.tagBg}"/>`);
     p.push(
       `<text x="${pillX + countW / 2}" y="${badgeY + 17}" ` +
         `font-size="11" font-weight="600" fill="${theme.tagFg}" text-anchor="middle">${escapeXml(countLabel)}</text>`
@@ -742,16 +631,14 @@ function renderCard(cardX, cardY, rank, title, total, imgs, theme) {
 
   for (let i = 0; i < PER_SET; i++) {
     const tx = thumbX0 + i * (THUMB + THUMB_GAP);
-    const clipId = `clip-${rank}-${i}`;
+    // 加 gen- 前缀，避免与外部 SVG 中的同名 id 冲突
+    const clipId = `gen-clip-${rank}-${i}`;
     p.push(
       `<defs><clipPath id="${clipId}">` +
         `<rect x="${tx}" y="${thumbY}" width="${THUMB}" height="${THUMB}" rx="${THUMB_RADIUS}"/>` +
         `</clipPath></defs>`
     );
-    p.push(
-      `<rect x="${tx}" y="${thumbY}" width="${THUMB}" height="${THUMB}" ` +
-        `rx="${THUMB_RADIUS}" fill="${theme.thumbBg}"/>`
-    );
+    p.push(`<rect x="${tx}" y="${thumbY}" width="${THUMB}" height="${THUMB}" rx="${THUMB_RADIUS}" fill="${theme.thumbBg}"/>`);
     if (imgs[i]) {
       p.push(
         `<image x="${tx}" y="${thumbY}" width="${THUMB}" height="${THUMB}" ` +
@@ -798,24 +685,11 @@ function buildChannelText(rows, chinaDate, festival) {
 }
 
 function buildInlineKeyboard(festival) {
-  const buttons = [
-    {
-      text: '查看完整热榜',
-      url: FULL_RANK_URL,
-    },
-  ];
-
+  const buttons = [{ text: '查看完整热榜', url: FULL_RANK_URL }];
   if (festival) {
-    buttons.push({
-      text: `查看相关「${festival.name}」贴纸`,
-      url: buildFestivalSearchUrl(festival.name),
-    });
+    buttons.push({ text: `查看相关「${festival.name}」贴纸`, url: buildFestivalSearchUrl(festival.name) });
   }
-
-  // 每行放 1 个按钮，避免按钮文字较长时在手机端被截断
-  return {
-    inline_keyboard: buttons.map((btn) => [btn]),
-  };
+  return { inline_keyboard: buttons.map((btn) => [btn]) };
 }
 
 async function publishToChannel(jpegBuf, rows, chinaDate, festival) {
@@ -868,15 +742,27 @@ async function publishToChannel(jpegBuf, rows, chinaDate, festival) {
   console.log(`✅ 已发送榜单链接与内联按钮消息至频道 ${chatId}`);
 }
 
+/* ==================== c2pa 命名空间清理（Resvg 严格校验） ==================== */
+function stripC2PA(input) {
+  return input
+    .replace(/\s+xmlns:c2pa="[^"]*"/g, '')
+    .replace(/<c2pa:([A-Za-z][\w-]*)[^>]*>[\s\S]*?<\/c2pa:\1>/g, '')
+    .replace(/<c2pa:[A-Za-z][\w-]*[^>]*\/>/g, '')
+    .replace(/\s+c2pa:[A-Za-z][\w-]*="[^"]*"/g, '');
+}
+
 /* ==================== 主流程 ==================== */
 async function main() {
+  // 环境变量校验
+  if (!API_BASE) throw new Error('缺少 HOT_API_BASE 环境变量');
+  if (!ADMIN_TOKEN) throw new Error('缺少 ADMIN_TOKEN 环境变量');
+  if (!TG_BOT_TOKEN) throw new Error('缺少 TG_BOT_TOKEN 环境变量');
+
   const chinaDate = getChinaDateInfo(new Date());
   const festival = findUpcomingFestival(chinaDate, LOOKAHEAD_DAYS);
 
   if (festival) {
-    console.log(
-      `🎊 检测到未来一周内节日: ${festival.name}（${festival.targetDateLabel}，距今 ${festival.daysUntil} 天）`
-    );
+    console.log(`🎊 检测到未来一周内节日: ${festival.name}（${festival.targetDateLabel}，距今 ${festival.daysUntil} 天）`);
   } else {
     console.log('📅 未来 7 天内无特定节日，使用日常周榜涂鸦模板');
   }
@@ -892,13 +778,7 @@ async function main() {
     console.log(
       `[${i + 1}/${top.length}] ${s.set_name} → "${data.title}" (${data.totalCount}张真实 / ${data.imgs.length}张预览)`
     );
-    return {
-      rank: i + 1,
-      setName: s.set_name,
-      title: data.title,
-      total: data.totalCount,
-      imgs: data.imgs,
-    };
+    return { rank: i + 1, setName: s.set_name, title: data.title, total: data.totalCount, imgs: data.imgs };
   });
 
   const p = [];
@@ -915,39 +795,30 @@ async function main() {
   );
   p.push(`<rect width="${WIDTH}" height="${HEIGHT}" fill="url(#bg)"/>`);
 
-  // 底层环境纹理 / 水印层
-  if (layers.backdrop) {
-    p.push(layers.backdrop);
-  }
+  if (layers.backdrop) p.push(layers.backdrop);
 
-  // 顶部栏
   const barY = PAD + 14;
   p.push(`<rect x="${PAD}" y="${barY}" width="6" height="32" rx="3" fill="${theme.accent}"/>`);
   p.push(
-    `<text x="${PAD + 16}" y="${barY + 25}" font-size="30" font-weight="800" fill="${theme.ink}">` +
-      `热门贴纸榜` +
-      `</text>`
+    `<text x="${PAD + 16}" y="${barY + 25}" font-size="30" font-weight="800" fill="${theme.ink}">热门贴纸榜</text>`
   );
 
   const subText = festival
     ? `${festival.name}${festival.daysUntil === 0 ? ' · 今日特辑' : ` · 还有${festival.daysUntil}天`}`
     : `Top ${rows.length} · ${theme.name}`;
   p.push(
-    `<text x="${PAD + 176}" y="${barY + 24}" font-size="15" font-weight="600" fill="${festival ? theme.accent : theme.muted}">` +
-      `${escapeXml(subText)}` +
-      `</text>`
+    `<text x="${PAD + 176}" y="${barY + 24}" font-size="15" font-weight="600" ` +
+      `fill="${festival ? theme.accent : theme.muted}">${escapeXml(subText)}</text>`
   );
   p.push(
-    `<text x="${WIDTH - PAD}" y="${barY + 24}" font-size="16" font-weight="600" fill="${theme.ink}" text-anchor="end">` +
-      `${escapeXml(chinaDate.fullLabel)}` +
-      `</text>`
+    `<text x="${WIDTH - PAD}" y="${barY + 24}" font-size="16" font-weight="600" ` +
+      `fill="${theme.ink}" text-anchor="end">${escapeXml(chinaDate.fullLabel)}</text>`
   );
   p.push(
     `<line x1="${PAD}" y1="${PAD + HEADER_H}" x2="${WIDTH - PAD}" y2="${PAD + HEADER_H}" ` +
       `stroke="${theme.rule}" stroke-width="1.5"/>`
   );
 
-  // 10 张贴纸卡片
   for (let i = 0; i < rows.length; i++) {
     const col = i % COLS;
     const row = Math.floor(i / COLS);
@@ -957,33 +828,15 @@ async function main() {
     p.push(renderCard(cardX, cardY, r.rank, r.title, r.total, r.imgs, theme));
   }
 
-  // 顶层涂鸦覆盖层（压在卡片边缘和顶部留白处）
-  if (layers.overlay) {
-    p.push(layers.overlay);
-  }
-
+  if (layers.overlay) p.push(layers.overlay);
   p.push('</svg>');
 
   const svg = p.join('\n');
+  const safeSvg = stripC2PA(svg);
+  if (safeSvg !== svg) {
+    console.log('🧹 已从 SVG 中清理 c2pa 命名空间元数据');
+  }
 
-// 清理 SVG 中非法的 c2pa 命名空间（Resvg 严格校验，遇到未声明前缀直接抛错）
-function stripC2PA(input) {
-  return input
-    // 1) 根元素上的 c2pa 命名空间声明
-    .replace(/\s+xmlns:c2pa="[^"]*"/g, '')
-    // 2) 成对出现的 <c2pa:xxx ...>...</c2pa:xxx> 块（含多行）
-    .replace(/<c2pa:([A-Za-z][\w-]*)[^>]*>[\s\S]*?<\/c2pa:\1>/g, '')
-    // 3) 自闭合的 <c2pa:xxx .../>
-    .replace(/<c2pa:[A-Za-z][\w-]*[^>]*\/>/g, '')
-    // 4) 残留的 c2pa:xxx="..." 属性
-    .replace(/\s+c2pa:[A-Za-z][\w-]*="[^"]*"/g, '');
-}
-
-const safeSvg = stripC2PA(svg);
-
-if (safeSvg !== svg) {
-  console.log('🧹 已从 SVG 中清理 c2pa 命名空间元数据');
-}
   const resvg = new Resvg(safeSvg, {
     fitTo: { mode: 'width', value: WIDTH },
     background: theme.bgStart,
